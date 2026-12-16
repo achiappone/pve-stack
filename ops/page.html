@@ -78,16 +78,19 @@ main{padding-top:18px;padding-bottom:48px}
 .kpi b{display:block;font-size:25px;color:var(--strong);font-weight:600;letter-spacing:-.02em;margin:2px 0 3px}
 .kpi em{font-style:normal;font-size:12px;color:var(--muted)}
 .kpi svg{display:block;width:100%;height:34px;margin-top:6px}
-.grid2{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:12px;margin-bottom:12px;align-items:start}
-.side{display:grid;gap:12px}
-.grid2b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px;align-items:start}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+/* Cards sit in rows of columns (built by the script at the bottom from the sections below, or the
+   saved layout). Columns share a row by weight and wrap under 300px, which is all the narrow-screen
+   handling the cards need. A column whose only card is hidden (home-only panels) takes no space. */
+.board{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.col{flex:1 1 0;min-width:min(300px,100%);display:flex;flex-direction:column;gap:12px}
+.col:not(:has(>.panel:not([hidden]))){display:none}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
 .ph{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 h2{margin:0;font-size:14px;font-weight:600;color:var(--strong)}
 .ph .btn,.ph .right{margin-left:auto}
 .ph .sum{font-size:12.5px;color:var(--muted)}
-/* Card controls: the title minimizes, the corner button takes the full row. Kept per card in localStorage. */
+/* Card controls: the title minimizes, the corner button gives the card a row of its own, the header drags. */
 .ph h2{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
 .ph h2::after{content:"";width:6px;height:6px;border:solid var(--faint);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
 .panel.min .ph h2::after{transform:rotate(-45deg)}
@@ -95,10 +98,9 @@ h2{margin:0;font-size:14px;font-weight:600;color:var(--strong)}
 .panel.min{padding-bottom:12px}.panel.min .ph{margin:0}.panel.min>:not(.ph){display:none!important}
 .ph .wbtn{padding:4px 6px;color:var(--faint)}.ph .wbtn[aria-pressed="true"]{color:var(--strong)}
 .ph :is(.btn:not(.wbtn),.right)~.wbtn{margin-left:0}
-.panel.full{grid-column:1/-1}
-.ph{cursor:grab}.panel.drag{opacity:.4}.panel.dropto{outline:2px dashed var(--accent);outline-offset:2px}
-/* The top row pairs the map with a stacked side column: a full-width card there makes the row one column. */
-.grid2:has(.full){grid-template-columns:minmax(0,1fr)}
+.ph{cursor:grab}.panel.drag{opacity:.4}
+.panel.dl{box-shadow:-4px 0 0 var(--accent)}.panel.dr{box-shadow:4px 0 0 var(--accent)}
+.panel.dt{box-shadow:0 -4px 0 var(--accent)}.panel.db{box-shadow:0 4px 0 var(--accent)}
 h3.sub{margin:16px 0 4px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 18%,transparent);flex:none;display:inline-block}
 .dot.warn{background:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 18%,transparent)}
@@ -202,9 +204,9 @@ details.ifaces[open] summary::before{transform:rotate(45deg)}
 .log{margin:6px 0 0;padding:9px 11px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;font:12px/1.5 var(--mono);max-height:180px;overflow:auto;white-space:pre-wrap}
 footer{color:var(--faint);font-size:12px;padding:0 0 30px}
 
-@media (max-width:1180px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}.tabs{display:none}}
+@media (max-width:1180px){.tabs{display:none}}
 @media (max-width:820px){
-  .wrap{padding:0 16px} .kpis{grid-template-columns:1fr 1fr} .grid2b,.grid3{grid-template-columns:1fr}
+  .wrap{padding:0 16px} .kpis{grid-template-columns:1fr 1fr}
   .ident span,.live time{display:none} .top-in{gap:10px}
   .ct{grid-template-columns:14px 34px minmax(0,1fr) auto} .ct .num{display:none}
   .svc{grid-template-columns:14px minmax(0,1fr) auto} .svc .w{display:none}
@@ -998,50 +1000,73 @@ el("svcs").addEventListener("dragend", () => { if(!dragRow) return; dragRow.clas
 tick(); setInterval(tick, POLL_MS);
 loadHistory(); setInterval(loadHistory, 60000);
 
-/* Card controls. Click a card's title to minimize it; the arrows button makes it span the full row. */
+/* Card controls. Click a card's title to minimize it. Drag a card by its header onto another: the left
+   or right half puts it beside that card, the top or bottom quarter stacks it above or below. The arrows
+   button gives a card a row of its own, or, if it has one, puts it back at the end of the row above.
+   Layout = rows of columns of card ids. The default comes from the sections in the HTML. Minimized
+   state and layout are kept in this browser (localStorage cardState, cardLayout). */
 (() => {
   let st = {}; try{ st = JSON.parse(localStorage.cardState || "{}") || {}; }catch(e){}
-  const save = () => { try{ localStorage.cardState = JSON.stringify(st); }catch(e){} };
-  for(const p of document.querySelectorAll(".panel[id]")){
-    const ph = p.querySelector(":scope>.ph"), h = ph && ph.querySelector("h2"); if(!h) continue;
-    const s = st[p.id] = st[p.id] || {};
+  const secs = [...document.querySelectorAll("main>section.grid2,main>section.grid2b,main>section.grid3")];
+  const deflt = secs.map(sec => [...sec.children].map(c => c.matches(".panel") ? [c.id] : [...c.querySelectorAll(":scope>.panel")].map(p => p.id)));
+  const ids = deflt.flat(2), card = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+  const board = document.createElement("div"); board.className = "board"; secs[0].before(board);
+  // A saved layout keeps the cards it knows, once each; cards added since get a row at the end.
+  let rows = deflt; try{ const sv = JSON.parse(localStorage.cardLayout || "null");
+    if(Array.isArray(sv)){ const seen = new Set();
+      rows = sv.map(r => r.map(c => c.filter(id => card[id] && !seen.has(id) && seen.add(id))));
+      ids.filter(id => !seen.has(id)).forEach(id => rows.push([[id]])); } }catch(e){}
+  const WEIGHT = {map: 1.75};  // the map is the wide one, as in the old grid
+  const where = id => { for(const [r, row] of rows.entries()) for(const [c, col] of row.entries()) { const k = col.indexOf(id); if(k >= 0) return [r, c, k]; } };
+  const alone = id => { const [r] = where(id); return rows[r].length === 1 && rows[r][0].length === 1; };
+  const take = id => { const [r, c, k] = where(id); rows[r][c].splice(k, 1);
+    rows = rows.map(row => row.filter(col => col.length)).filter(row => row.length); };
+  const div = (cls, kids) => { const d = document.createElement("div"); d.className = cls; d.append(...kids); return d; };
+  const render = () => {
+    rows = rows.map(row => row.filter(col => col.length)).filter(row => row.length);
+    board.replaceChildren(...rows.map(row => div("row", row.map(col => { const d = div("col", col.map(id => card[id]));
+      d.style.flexGrow = Math.max(...col.map(id => WEIGHT[id] || 1)); return d; }))));
+    for(const id of ids) card[id].querySelector(".wbtn").setAttribute("aria-pressed", String(alone(id)));
+    try{ localStorage.cardLayout = JSON.stringify(rows); }catch(e){}
+  };
+  let drag = null;
+  const clear = () => document.querySelectorAll(".dl,.dr,.dt,.db").forEach(x => x.classList.remove("dl", "dr", "dt", "db"));
+  const zone = (p, e) => { const b = p.getBoundingClientRect(), y = (e.clientY - b.top) / b.height;
+    return y < .25 ? "dt" : y > .75 ? "db" : e.clientX - b.left < b.width / 2 ? "dl" : "dr"; };
+  document.addEventListener("pointerup", () => { if(!drag) ids.forEach(id => card[id].draggable = false); });
+  for(const id of ids){
+    const p = card[id], ph = p.querySelector(":scope>.ph"), h = ph.querySelector("h2"), s = st[id] = st[id] || {};
     const b = document.createElement("button");
     b.type = "button"; b.className = "btn sm wbtn"; b.innerHTML = '<svg class="i"><use href="#i-wide"/></svg>';
-    b.setAttribute("aria-label", "Full width"); b.title = "Full width"; ph.append(b);
+    b.setAttribute("aria-label", "Full width (own row)"); b.title = "Full width (own row)"; ph.append(b);
     h.tabIndex = 0; h.setAttribute("role", "button");
-    const sync = () => { p.classList.toggle("min", !!s.min); p.classList.toggle("full", !!s.full);
-      h.setAttribute("aria-expanded", String(!s.min)); b.setAttribute("aria-pressed", String(!!s.full)); };
-    const flip = k => { s[k] = !s[k]; sync(); save(); };
-    h.addEventListener("click", () => flip("min"));
-    h.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); flip("min"); } });
-    b.addEventListener("click", () => flip("full"));
-    sync();
-  }
-
-  /* Drag a card by its header onto another card: the two swap places. Swapping, not inserting, keeps
-     the row/column shapes intact. Slots are the card positions in the HTML; the saved order fills them. */
-  const cards = [...document.querySelectorAll(".panel[id]")].filter(p => p.querySelector(":scope>.ph"));
-  const slots = cards.map(p => { const m = document.createComment("slot"); p.before(m); return m; });
-  const place = ids => ids.forEach((id, i) => slots[i].after(document.getElementById(id)));
-  try{ const o = JSON.parse(localStorage.cardOrder || "[]");
-    if(o.length === cards.length && cards.every(p => o.includes(p.id))) place(o); }catch(e){}
-  let drag = null;
-  document.addEventListener("pointerup", () => { if(!drag) cards.forEach(c => c.draggable = false); });
-  for(const p of cards){
-    const ph = p.querySelector(":scope>.ph");
+    const syncMin = () => { p.classList.toggle("min", !!s.min); h.setAttribute("aria-expanded", String(!s.min)); };
+    const flipMin = () => { s.min = !s.min; syncMin(); try{ localStorage.cardState = JSON.stringify(st); }catch(e){} };
+    h.addEventListener("click", flipMin);
+    h.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); flipMin(); } });
+    syncMin();
+    b.addEventListener("click", () => {
+      const [r] = where(id), own = alone(id); take(id);
+      if(!own) rows.splice(r + 1, 0, [[id]]);      // its own row, right below where it was
+      else if(r > 0) rows[r - 1].push([id]);        // back beside the cards in the row above
+      else (rows[0] || (rows[0] = [])).unshift([id]);  // top row: beside the row below instead
+      render();
+    });
     // Draggable only while held by the header, so text in the body stays selectable and
     // controls in the header (buttons, selects) still work.
     ph.addEventListener("pointerdown", e => { p.draggable = !e.target.closest("button,select,a,input"); });
-    p.addEventListener("dragstart", e => { if(e.target !== p) return; drag = p; p.classList.add("drag");
+    p.addEventListener("dragstart", e => { if(e.target !== p) return; drag = id; p.classList.add("drag");
       e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", ""); });
-    p.addEventListener("dragend", () => { p.draggable = false; p.classList.remove("drag"); drag = null;
-      document.querySelectorAll(".dropto").forEach(x => x.classList.remove("dropto")); });
-    p.addEventListener("dragover", e => { if(!drag || drag === p) return; e.preventDefault(); p.classList.add("dropto"); });
-    p.addEventListener("dragleave", e => { if(!p.contains(e.relatedTarget)) p.classList.remove("dropto"); });
-    p.addEventListener("drop", e => { if(!drag || drag === p) return; e.preventDefault(); p.classList.remove("dropto");
-      const ids = slots.map(m => m.nextElementSibling.id), a = ids.indexOf(drag.id), z = ids.indexOf(p.id);
-      [ids[a], ids[z]] = [ids[z], ids[a]]; place(ids);
-      try{ localStorage.cardOrder = JSON.stringify(ids); }catch(e){} });
+    p.addEventListener("dragend", () => { p.draggable = false; p.classList.remove("drag"); drag = null; clear(); });
+    p.addEventListener("dragover", e => { if(!drag || drag === id) return; e.preventDefault();
+      const z = zone(p, e); if(!p.classList.contains(z)){ clear(); p.classList.add(z); } });
+    p.addEventListener("dragleave", e => { if(!p.contains(e.relatedTarget)) p.classList.remove("dl", "dr", "dt", "db"); });
+    p.addEventListener("drop", e => { if(!drag || drag === id) return; e.preventDefault();
+      const z = zone(p, e); clear(); take(drag); const [r, c, k] = where(id);
+      if(z === "dl" || z === "dr") rows[r].splice(c + (z === "dr"), 0, [drag]);
+      else rows[r][c].splice(k + (z === "db"), 0, drag);
+      render(); });
   }
+  render(); secs.forEach(sec => sec.remove());
 })();
 </script></body></html>
