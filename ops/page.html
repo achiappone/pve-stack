@@ -87,6 +87,17 @@ main{padding-top:18px;padding-bottom:48px}
 h2{margin:0;font-size:14px;font-weight:600;color:var(--strong)}
 .ph .btn,.ph .right{margin-left:auto}
 .ph .sum{font-size:12.5px;color:var(--muted)}
+/* Card controls: the title minimizes, the corner button takes the full row. Kept per card in localStorage. */
+.ph h2{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
+.ph h2::after{content:"";width:6px;height:6px;border:solid var(--faint);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.panel.min .ph h2::after{transform:rotate(-45deg)}
+.ph h2:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.panel.min{padding-bottom:12px}.panel.min .ph{margin:0}.panel.min>:not(.ph){display:none!important}
+.ph .wbtn{padding:4px 6px;color:var(--faint)}.ph .wbtn[aria-pressed="true"]{color:var(--strong)}
+.ph :is(.btn:not(.wbtn),.right)~.wbtn{margin-left:0}
+.panel.full{grid-column:1/-1}
+/* The top row pairs the map with a stacked side column: a full-width card there makes the row one column. */
+.grid2:has(.full){grid-template-columns:minmax(0,1fr)}
 h3.sub{margin:16px 0 4px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 18%,transparent);flex:none;display:inline-block}
 .dot.warn{background:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 18%,transparent)}
@@ -207,6 +218,7 @@ footer{color:var(--faint);font-size:12px;padding:0 0 30px}
   <symbol id="i-crit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
   <symbol id="i-clear" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-wide" viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
 </svg>
 
@@ -984,4 +996,25 @@ el("svcs").addEventListener("dragend", () => { if(!dragRow) return; dragRow.clas
 
 tick(); setInterval(tick, POLL_MS);
 loadHistory(); setInterval(loadHistory, 60000);
+
+/* Card controls. Click a card's title to minimize it; the arrows button makes it span the full row. */
+(() => {
+  let st = {}; try{ st = JSON.parse(localStorage.cardState || "{}") || {}; }catch(e){}
+  const save = () => { try{ localStorage.cardState = JSON.stringify(st); }catch(e){} };
+  for(const p of document.querySelectorAll(".panel[id]")){
+    const ph = p.querySelector(":scope>.ph"), h = ph && ph.querySelector("h2"); if(!h) continue;
+    const s = st[p.id] = st[p.id] || {};
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn sm wbtn"; b.innerHTML = '<svg class="i"><use href="#i-wide"/></svg>';
+    b.setAttribute("aria-label", "Full width"); b.title = "Full width"; ph.append(b);
+    h.tabIndex = 0; h.setAttribute("role", "button");
+    const sync = () => { p.classList.toggle("min", !!s.min); p.classList.toggle("full", !!s.full);
+      h.setAttribute("aria-expanded", String(!s.min)); b.setAttribute("aria-pressed", String(!!s.full)); };
+    const flip = k => { s[k] = !s[k]; sync(); save(); };
+    h.addEventListener("click", () => flip("min"));
+    h.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); flip("min"); } });
+    b.addEventListener("click", () => flip("full"));
+    sync();
+  }
+})();
 </script></body></html>
