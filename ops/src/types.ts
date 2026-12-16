@@ -42,6 +42,11 @@ export interface LxcEntry {
   status?: string;
   mem?: number;
   maxmem?: number;
+  /** 0..1 share of its `cpus` cores. */
+  cpu?: number;
+  cpus?: number;
+  disk?: number;
+  maxdisk?: number;
   uptime?: number;
 }
 
@@ -116,9 +121,12 @@ export interface HostMetrics {
   power?: { battery: Battery | null; ac_online: boolean | null; charger: Charger | null;
             minutes_to_full?: number };
   deploy?: { lines: string[]; running: boolean };
-  /** CT 109 Orca server counts; null when its CLI does not answer. */
-  orca?: { projects: number; workspaces: number; terminals: number; working: number; waiting: number } | null;
+  /** CT 109's Orca server, from its CLI once a minute; null until the first read. */
+  orca?: { repos: number; worktrees: number; active: number; terminals: number; agents: number;
+           limits: Record<string, { session: OrcaWindow | null; weekly: OrcaWindow | null }>; at: number }
+       | { error: string; at: number } | null;
 }
+export interface OrcaWindow { pct: number; resets?: string | null }
 
 /* ---- what this server hands the page ---- */
 
@@ -140,8 +148,6 @@ export interface ServiceEntry {
   printer?: boolean;
   /** Render the live haze summary on this row. */
   haze?: boolean;
-  /** Render the Orca server counts (host.orca) on this row. */
-  orca?: boolean;
   /** Routinely off or unused (a hazer that gets switched off, an idle tool):
    *  its state shows, but it never counts toward the verdict. */
   optional?: boolean;

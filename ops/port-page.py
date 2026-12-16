@@ -22,6 +22,14 @@ OFFICE_BOX = '''const BOX = {name: "pve-code1", where: "Office", product: "Chauv
 PAGE = [
     ('<title>Home Dev-Ops · promox</title>', '<title>Chauvet DevOps · pve-code1</title>'),
     ('<h1 id="boxname">promox</h1><span id="sub">Home Dev-Ops</span>', '<h1 id="boxname">pve-code1</h1><span id="sub">Chauvet DevOps</span>'),
+    # The Orca server is CT 106 at home, CT 109 here.
+    ('font-size:12px">ct 106</span>', 'font-size:12px">ct 109</span>'),
+    ('/* Orca server on CT 106:', '/* Orca server on CT 109:'),
+    ('CT 106 stopped, or orca-serve is down', 'CT 109 stopped, or orca-serve is down'),
+    # The CR10 card reads d.printer, which here is the K2 Plus summary for its Services row: a
+    # different printer with a different shape. Off, so it neither shows nor raises printer notes.
+    ('el("printpanel").hidden = !d.printer;\n  { const p = d.printer || {},',
+     'el("printpanel").hidden = true;  // office: d.printer is the K2 Plus, not a CR10 (port-page.py)\n  { const p = {},'),
 ]
 LOGIN = [
     ('<title>Sign in · Home Dev-Ops · promox</title>', '<title>Sign in · Chauvet DevOps · pve-code1</title>'),

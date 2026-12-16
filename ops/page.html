@@ -78,29 +78,30 @@ main{padding-top:18px;padding-bottom:48px}
 .kpi b{display:block;font-size:25px;color:var(--strong);font-weight:600;letter-spacing:-.02em;margin:2px 0 3px}
 .kpi em{font-style:normal;font-size:12px;color:var(--muted)}
 .kpi svg{display:block;width:100%;height:34px;margin-top:6px}
-/* Cards sit in rows of columns (built by the script at the bottom from the sections below, or the
-   saved layout). Columns share a row by weight and wrap under 300px, which is all the narrow-screen
-   handling the cards need. A column whose only card is hidden (home-only panels) takes no space. */
-.board{display:flex;flex-direction:column;gap:12px}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
-.col{flex:1 1 0;min-width:min(300px,100%);display:flex;flex-direction:column;gap:12px}
-.col:not(:has(>.panel:not([hidden]))){display:none}
+.grid2{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:12px;margin-bottom:12px;align-items:start}
+.side{display:grid;gap:12px}
+.grid2b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
 .ph{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 h2{margin:0;font-size:14px;font-weight:600;color:var(--strong)}
 .ph .btn,.ph .right{margin-left:auto}
 .ph .sum{font-size:12.5px;color:var(--muted)}
-/* Card controls: the title minimizes, the corner button gives the card a row of its own, the header drags. */
-.ph h2{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
-.ph h2::after{content:"";width:6px;height:6px;border:solid var(--faint);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
-.panel.min .ph h2::after{transform:rotate(-45deg)}
-.ph h2:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
-.panel.min{padding-bottom:12px}.panel.min .ph{margin:0}.panel.min>:not(.ph){display:none!important}
-.ph .wbtn{padding:4px 6px;color:var(--faint)}.ph .wbtn[aria-pressed="true"]{color:var(--strong)}
-.ph :is(.btn:not(.wbtn),.right)~.wbtn{margin-left:0}
-.ph{cursor:grab}.panel.drag{opacity:.4}
-.panel.dl{box-shadow:-4px 0 0 var(--accent)}.panel.dr{box-shadow:4px 0 0 var(--accent)}
-.panel.dt{box-shadow:0 -4px 0 var(--accent)}.panel.db{box-shadow:0 4px 0 var(--accent)}
+/* card controls: click a title to minimise, the corner button for full width,
+   drag a card by its header beside / above / below another */
+.ph h2{cursor:pointer;user-select:none}
+.ph{cursor:grab}
+.panel.min>:not(.ph){display:none}
+.panel.min>.ph{margin:0}
+.brow{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;align-items:flex-start}
+.bcol{flex:var(--w,1) 1 300px;min-width:0;display:grid;gap:12px}
+.bcol:not(:has(>.panel:not([hidden]))){display:none}
+.panel.dragging{opacity:.4}
+.panel.drop-l{box-shadow:inset 4px 0 0 var(--accent)}.panel.drop-r{box-shadow:inset -4px 0 0 var(--accent)}
+.panel.drop-t{box-shadow:inset 0 4px 0 var(--accent)}.panel.drop-b{box-shadow:inset 0 -4px 0 var(--accent)}
+.ph .wbtn{margin-left:auto;padding:2px 7px;font-size:13px;line-height:1}
+.ph .btn~.wbtn,.ph .right~.wbtn{margin-left:4px}
+.wbtn[aria-pressed="true"]{color:var(--accent)}
 h3.sub{margin:16px 0 4px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 18%,transparent);flex:none;display:inline-block}
 .dot.warn{background:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 18%,transparent)}
@@ -131,9 +132,8 @@ h3.sub{margin:16px 0 4px;font-size:11px;font-weight:600;letter-spacing:.07em;tex
 .tag{font-size:10.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:6px}
 .tag.live{color:var(--strong);border-color:color-mix(in srgb,var(--accent) 50%,transparent);font-family:var(--mono)}
 .tag.crit{color:var(--crit);border-color:color-mix(in srgb,var(--crit) 45%,transparent)}
-.tag.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
 .reorder .svc{cursor:grab;background:var(--panel-2)} .reorder .svc a{pointer-events:none} .svc.dragging{opacity:.4}
-.ct{display:grid;grid-template-columns:14px 38px minmax(0,1fr) 70px 64px 90px auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line-2);font-size:13px}
+.ct{display:grid;grid-template-columns:14px 38px minmax(0,1fr) 70px 52px 64px 52px 90px auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line-2);font-size:13px}
 .ct .id{font:600 12.5px var(--mono);color:var(--accent)}
 .ct .n{color:var(--strong);font-weight:500}
 .ct .num{font:12px var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
@@ -204,9 +204,9 @@ details.ifaces[open] summary::before{transform:rotate(45deg)}
 .log{margin:6px 0 0;padding:9px 11px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;font:12px/1.5 var(--mono);max-height:180px;overflow:auto;white-space:pre-wrap}
 footer{color:var(--faint);font-size:12px;padding:0 0 30px}
 
-@media (max-width:1180px){.tabs{display:none}}
+@media (max-width:1180px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}.tabs{display:none}}
 @media (max-width:820px){
-  .wrap{padding:0 16px} .kpis{grid-template-columns:1fr 1fr}
+  .wrap{padding:0 16px} .kpis{grid-template-columns:1fr 1fr} .grid2b,.grid3{grid-template-columns:1fr}
   .ident span,.live time{display:none} .top-in{gap:10px}
   .ct{grid-template-columns:14px 34px minmax(0,1fr) auto} .ct .num{display:none}
   .svc{grid-template-columns:14px minmax(0,1fr) auto} .svc .w{display:none}
@@ -221,7 +221,6 @@ footer{color:var(--faint);font-size:12px;padding:0 0 30px}
   <symbol id="i-crit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
   <symbol id="i-clear" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></symbol>
-  <symbol id="i-wide" viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
 </svg>
 
@@ -234,6 +233,7 @@ footer{color:var(--faint);font-size:12px;padding:0 0 30px}
   <span class="spacer"></span>
   <button class="pill" id="status" type="button" aria-controls="notes" data-s="ok"><i></i><span>Checking…</span></button>
   <span class="live"><i id="pulse"></i><time id="clock">—</time></span>
+  <button class="ghost" id="b-cards" type="button" title="Put every card back where it started">Reset layout</button>
   <button class="ghost" id="b-logout" type="button">Log out</button>
 </div></header>
 
@@ -263,6 +263,11 @@ footer{color:var(--faint);font-size:12px;padding:0 0 30px}
       <div class="panel" id="battpanel"><div class="ph"><span class="dot" id="d-batt"></span><h2>HUZZAH battery</h2><span class="sum" id="battsum"></span></div>
         <div id="batt"><p class="muted">Not read yet.</p></div>
         <svg class="chart" id="s-batt" viewBox="0 0 200 40" preserveAspectRatio="none" style="height:56px;margin-top:8px"></svg></div>
+      <div class="panel" id="printpanel" hidden><div class="ph"><span class="dot" id="d-print"></span><h2>CR10 printer</h2><span class="sum" id="printsum"></span></div>
+        <div id="print"><p class="muted">Not read yet.</p></div>
+        <img id="printcam" alt="CR10 webcam" hidden onerror="this.hidden=true" style="width:100%;vertical-align:top;border-radius:10px;margin-top:8px;background:var(--panel-2)"></div>
+      <div class="panel" id="orcapanel" hidden><div class="ph"><span class="dot" id="d-orca"></span><h2>Orca server</h2><span class="sum" id="orcasum"></span><span class="right muted" style="font-size:12px">ct 109</span></div>
+        <div id="orca"><p class="muted">Not read yet.</p></div></div>
     </aside>
   </section>
 
@@ -461,7 +466,9 @@ function drawMap(d, rt){
   const lxc = (d.lxc || []).slice().sort((a, b) => a.vmid - b.vmid);
   const W = 860, L = 175, R = 175;
   const brColor = i => [getVar("--br0"), getVar("--br1"), "#34d399"][i];
-  const brY = {}; brNames.forEach((b, i) => brY[b] = 110 + i * 200);
+  // LAN devices (the printer) sit in a row above the first bridge - the home LAN - outside the box.
+  const devs = (d.services || []).filter(s => s.onMap), devRow = devs.length ? 70 : 0;
+  const brY = {}; brNames.forEach((b, i) => brY[b] = 110 + devRow + i * 200);
   const midY = brNames.length > 1 ? (brY[brNames[0]] + brY[brNames[1]]) / 2 : (brY[brNames[0]] || 110) + 90;
   // Room under the last bridge's label for the other box, so it covers nothing.
   const H = (brNames.length > 1 ? brY[brNames[brNames.length - 1]] : midY) + 110;
@@ -513,7 +520,7 @@ function drawMap(d, rt){
   // under the Cloudflare label. It crosses the wired uplink line, no labels.
   const tY = 90, tX = hostX + 25, tE = cfX - 40;
   g += `<path d="M${tX} ${hostY - 24} L ${tX} ${tY + 10} Q ${tX} ${tY} ${tX + 10} ${tY} L ${tE - 10} ${tY} Q ${tE} ${tY} ${tE} ${tY - 10} L ${tE} 30" stroke="${getVar("--accent")}" stroke-width="2" fill="none" stroke-dasharray="6 6" opacity=".7"/>`;
-  g += `<text class="mrate" x="${(tX + tE) / 2 + 40}" y="${tY - 7}" text-anchor="middle" style="fill:${getVar("--accent")}">tunnel: dashboard, Proxmox UI, SSH</text>`;
+  g += `<text class="mrate" x="${(tX + tE) / 2 + 40}" y="${tY - 7}" text-anchor="middle" style="fill:${getVar("--accent")}">tunnel: dashboard, Proxmox UI, SSH${devs.length ? ", " + devs.map(s => s.name).join(", ") : ""}</text>`;
   // peer: Cloudflare down to the other box
   const p = h.peer, inet = h.internet || {};
   const peerY = H - 46;
@@ -549,6 +556,21 @@ function drawMap(d, rt){
     // Everything drawn for this container is one group, so hovering it dims the rest.
     g = g.slice(0, gStart) + `<g class="st">${g.slice(gStart)}</g>`;
   });
+  // LAN devices: a node above the home-LAN bridge, wired down to it, placed between
+  // container stations (from the right) so its wire never runs into one of theirs.
+  if(devs.length && brNames.length){
+    const y = brY[brNames[0]], yD = y - devRow + 22, probes = d.probes || {};
+    devs.forEach((s, j) => {
+      const x = lxc.length > 1 ? x1 - gap * (j + 0.5) : x1 - 70 - j * 140, pr = probes[s.url], on = !!(pr && pr.up);
+      const addr = (() => { try { return new URL(s.url).host; } catch { return ""; } })();
+      g += `<path d="M${x} ${yD + 13} L ${x} ${y - 4}" stroke="${brColor(0)}" stroke-width="2" fill="none" opacity="${on ? .8 : .35}"${on ? "" : ' stroke-dasharray="3 4"'}/>`;
+      g += `<a href="${esc(s.link || s.url)}" target="_blank" rel="noopener"><g class="st">` +
+        `<rect x="${x - 56}" y="${yD - 13}" width="112" height="26" rx="13" class="mnode" style="stroke:${on ? getVar("--strong") : getVar("--faint")}">` +
+        `<title>${esc(s.name)} · ${esc(addr)} · ${on ? `answering, ${pr.ms} ms` : "off or not answering"}</title></rect>` +
+        `<text class="mlab strong" x="${x}" y="${yD + 4}" text-anchor="middle" style="fill:${on ? getVar("--strong") : getVar("--faint")}">${esc(s.name)}</text></g></a>` +
+        `<text class="mrate" x="${x + 62}" y="${yD + 4}">${esc(addr)}${on ? "" : " · off"}</text>`;
+    });
+  }
   // host node last, on top
   g += `<rect x="${hostX - 50}" y="${hostY - 24}" width="100" height="48" rx="12" class="mnode" style="stroke:${getVar("--accent")}"/>` +
     `<text class="mlab strong" x="${hostX}" y="${hostY - 2}" text-anchor="middle">${esc(BOX.name)}</text>` +
@@ -672,11 +694,6 @@ const printerTag = p => !p ? '<span class="tag">offline</span>' : (p.state !== "
   ? `<span class="tag">${esc(p.state)}</span>` : `<span class="tag live">${p.percent.toFixed(1)}%${p.remainingSeconds != null ? " · " + fmtLeft(p.remainingSeconds) + " left" : ""}</span>`;
 const hazeTag = z => !z ? '<span class="tag">offline</span>' : z.stopped ? '<span class="tag">stopped</span>'
   : `<span class="tag live">${esc(z.pm25)} µg/m³ · ${esc(z.output)}% ${z.automatic ? "auto" : "manual"}</span>` + (z.sensorOk ? "" : '<span class="tag crit">sensor fault</span>');
-// CPU is the whole of CT 109 from Proxmox, as a share of its own cores: Orca plus the agents it runs.
-const orcaUse = c => c && c.status === "running" ? `<span class="tag live">CPU ${((Number(c.cpu) || 0) * 100).toFixed(1)}% of ${c.cpus} cores · ${((c.mem || 0) / 2 ** 30).toFixed(1)} GiB</span>` : "";
-const orcaTag = (o, c) => orcaUse(c) + (!o ? '<span class="tag">offline</span>'
-  : `<span class="tag live">${o.projects} project${o.projects === 1 ? "" : "s"} · ${o.workspaces} workspace${o.workspaces === 1 ? "" : "s"} · ${o.working} working · ${o.terminals} terminal${o.terminals === 1 ? "" : "s"}</span>`
-  + (o.waiting ? `<span class="tag warn">${o.waiting} waiting on you</span>` : ""));
 function downTag(downs, key){
   const r = downs[key]; if(!r || !r.downs) return "";
   const now = Date.now() / 1000, t = `${r.downs} down${r.downs > 1 ? "s" : ""} in ${upfmt(now - r.since)}` + (r.lastDown ? ` · last ${upfmt(now - r.lastDown)} ago` : "");
@@ -739,8 +756,8 @@ async function tick(){
     const st = !pr ? "off" : pr.up ? "" : sv.optional ? "off" : "crit";
     const tags = (sv.lan ? '<span class="tag">lan</span>' : "") + (sv.external ? '<span class="tag">offsite</span>' : "") +
       (sv.self ? '<span class="tag">this page</span>' : "") + (sv.ssh ? '<span class="tag">ssh</span>' : "") +
-      (sv.printer ? printerTag(d.printer) : sv.haze ? hazeTag(d.haze) : sv.orca ? orcaTag(h.orca, ct) : "");
-    const name = sv.ssh ? `<span class="nm">${esc(sv.name)}</span>` : `<a href="${esc(sv.url)}"${sv.self ? "" : ' target="_blank" rel="noopener"'}>${esc(sv.name)}</a>`;
+      (sv.printer ? printerTag(d.printer) : sv.haze ? hazeTag(d.haze) : "");
+    const name = sv.ssh ? `<span class="nm">${esc(sv.name)}</span>` : `<a href="${esc(sv.link || sv.url)}"${sv.self ? "" : ' target="_blank" rel="noopener"'}>${esc(sv.name)}</a>`;
     const where = sv.external ? "offsite" : sv.host ? "host" : sv.ct == null ? "device" : ct ? `ct ${sv.ct}` : `ct ${sv.ct} missing`;
     const anchor = sv.ct != null && !svcIds.has(sv.ct) ? (svcIds.add(sv.ct), ` id="svc-ct${sv.ct}"`) : "";  // the map's container links land here
     const lit = anchor && landed.id === `svc-ct${sv.ct}` && Date.now() < landed.until ? " landed" : "";
@@ -767,7 +784,8 @@ async function tick(){
       : `<button class="btn sm" data-act="${on ? "ct_reboot" : "ct_start"}" data-ct="${c.vmid}" data-name="${esc(c.name)}">${on ? "Restart" : "Start"}</button>`;
     return `<div class="ct" id="ct-${c.vmid}"><span class="dot ${on ? "" : linked.has(String(c.vmid)) ? "crit" : "off"}"></span><span class="id">${c.vmid}</span>
       <span><span class="n">${esc(c.name)}</span>${downTag(downs, "ct:" + c.vmid)}</span>
-      <span class="num">${on ? upfmt(c.uptime) : esc(c.status)}</span><span class="num">${Math.round((c.mem || 0) / 1048576)} MB</span>
+      <span class="num">${on ? upfmt(c.uptime) : esc(c.status)}</span><span class="num" title="CPU, share of its ${c.cpus || "?"} cores">${on ? ((c.cpu || 0) * 100).toFixed(0) + "%" : "—"}</span><span class="num">${Math.round((c.mem || 0) / 1048576)} MB</span>
+      <span class="num" title="root volume ${gib(c.disk || 0)} / ${gib(c.maxdisk || 0)} GiB">${c.maxdisk ? Math.round(100 * (c.disk || 0) / c.maxdisk) + "%" : "—"}</span>
       <span class="num">${r ? mbps(r.rx + r.tx) : "—"}</span><span class="act">${act}</span></div>`;
   }).join("") || '<p class="muted">No containers.</p>';
   const stoppedLinked = lxc.filter(c => c.status !== "running" && linked.has(String(c.vmid)));
@@ -909,6 +927,41 @@ async function tick(){
     }
     el("d-batt").className = "dot " + (bl === "ok" ? "" : bl); }
 
+  /* CR10 printer: Moonraker read by the server; the webcam still relayed through it, fresh each tick */
+  el("printpanel").hidden = true;  // office: d.printer is the K2 Plus, not a CR10 (port-page.py)
+  { const p = {}, on = !!p.state && p.state !== "offline", job = p.state === "printing" || p.state === "paused";
+    const temp = x => x ? `${x.actual.toFixed(0)}° / ${x.target ? x.target.toFixed(0) + "°" : "off"}` : "—";
+    const drv = p.drivers || [], sens = p.sensors || [], tmcErr = /TMC/.test(p.message || "");
+    const bad = p.state === "error" || /^klipper (shutdown|error)/.test(p.state || "");
+    if(p.state === "error") note("warn", "Printer", `print failed${p.message ? ": " + p.message : ""}`);
+    if(tmcErr) note("crit", "Printer", p.message);
+    for(const x of drv) if(x.temp !== "ok") note(x.temp === ">143" ? "crit" : "warn", "Printer", `${x.name} driver ${x.temp} °C`);
+    const pl = worst([bad ? "warn" : "ok", tmcErr || drv.some(x => x.temp === ">143") ? "crit" : drv.some(x => x.temp === ">120") ? "warn" : "ok"]);
+    el("printsum").textContent = p.state || "";
+    el("print").innerHTML = !on ? `<p class="muted">Not answering${p.message ? ` (${esc(p.message)})` : ""}: switched off, or Moonraker is down.</p>` :
+      `<div class="big2"><div><small>Progress</small><b>${p.percent != null ? p.percent.toFixed(1) + "%" : "—"}</b><small>${esc(p.state)}</small></div>` +
+      `<div><small>Time left</small><b>${job && p.remainingSeconds != null ? "~" + fmtLeft(p.remainingSeconds) : "—"}</b><small>elapsed ${p.elapsedSeconds ? fmtLeft(p.elapsedSeconds) : "—"}</small></div></div>` +
+      row("File", p.filename ? esc(p.filename) : "none") + row("Nozzle", temp(p.nozzle), "", "actual / target") + row("Bed", temp(p.bed), "", "actual / target") +
+      sens.map(x => row(esc(x.name), x.temperature != null ? x.temperature.toFixed(0) + "°C" : "—")).join("") +
+      (drv.length ? `<h3 class="sub">Drivers</h3>` + drv.map(x => row(esc(x.name), x.temp === "ok" ? "OK" : `${x.temp} °C`,
+        x.temp === ">143" ? "crit" : x.temp === ">120" ? "warn" : "", x.current != null ? x.current.toFixed(2) + " A" : "")).join("") : "") +
+      (p.message ? row("Message", esc(p.message), tmcErr ? "crit" : bad ? "warn" : "") : "");
+    el("d-print").className = "dot " + (pl !== "ok" ? pl : on ? "" : "off");
+    const cam = el("printcam"); cam.hidden = !on; if(on) cam.src = "/api/printer/webcam?t=" + Date.now(); }
+
+  /* Orca server on CT 109: the exporter reads its CLI once a minute. Usage is the
+     Claude/Codex accounts signed in there, as Orca reports them. */
+  el("orcapanel").hidden = !h.orca;
+  if(h.orca){ const o = h.orca, lims = Object.entries(o.limits || {});
+    const win = (label, w) => w ? row(label, `${bar(w.pct, lvlOf(w.pct))} ${w.pct}%`, "", w.resets ? "resets " + esc(w.resets) : "") : "";
+    el("orcasum").textContent = o.error ? "" : `${o.agents} agent${o.agents === 1 ? "" : "s"} running`;
+    el("orca").innerHTML = o.error ? `<p class="muted">Not answering (${esc(o.error)}): CT 109 stopped, or orca-serve is down.</p>` :
+      `<div class="big2"><div><small>Projects</small><b>${o.repos}</b><small>${o.worktrees} worktree${o.worktrees === 1 ? "" : "s"}, ${o.active} active</small></div>` +
+      `<div><small>Agents</small><b>${o.agents}</b><small>${o.terminals} terminal${o.terminals === 1 ? "" : "s"} open</small></div></div>` +
+      lims.map(([p, l]) => `<h3 class="sub">${p === "claude" ? "Claude" : p === "codex" ? "Codex" : esc(p)} usage</h3>` + win("5-hour", l.session) + win("Weekly", l.weekly)).join("");
+    const top = Math.max(0, ...lims.flatMap(([, l]) => [l.session, l.weekly].filter(Boolean).map(w => w.pct)));
+    el("d-orca").className = "dot " + (o.error ? note("warn", "Orca", "the Orca server is not answering") : lvlOf(top) === "ok" ? "" : lvlOf(top)); }
+
   /* Internet (home box today; any box running netwatch) */
   el("internet").hidden = !inet;
   if(inet){
@@ -999,74 +1052,78 @@ el("svcs").addEventListener("dragend", () => { if(!dragRow) return; dragRow.clas
 
 tick(); setInterval(tick, POLL_MS);
 loadHistory(); setInterval(loadHistory, 60000);
+/* Card layout, kept per browser: rows of columns of cards (ids). The page's
+   sections are the default; on load they become .brow rows. Drag a card by its
+   header onto another: its left/right edge makes a new column beside it, its
+   top/bottom half stacks it above/below. Full width = alone in a row. The
+   render code finds cards by id, so moving them changes nothing else. */
+{ const KEY = "cardRows", all = [...document.querySelectorAll("main .panel[id]")];
+  const byId = Object.fromEntries(all.map(p => [p.id, p]));
+  // default: one row per section; the side stack is one column. grid2's map gets its 1.75fr.
+  const def = [...document.querySelectorAll("main > section.grid2, main > section.grid2b, main > section.grid3")].map(sec =>
+    [...sec.children].map(c => ({w: sec.classList.contains("grid2") && !c.classList.contains("side") ? 1.75 : 1,
+      ids: (c.classList.contains("panel") ? [c] : [...c.querySelectorAll(".panel[id]")]).map(p => p.id)})));
+  const anchor = document.querySelector("main > section.grid2");
+  const board = document.createElement("div"); board.id = "board"; anchor.before(board);
+  for(const sec of document.querySelectorAll("main > section.grid2, main > section.grid2b, main > section.grid3")) sec.remove();
+  let rows; try{ rows = JSON.parse(localStorage[KEY] || "null"); }catch(e){}
+  const valid = r => Array.isArray(r) && r.every(row => Array.isArray(row) && row.every(c => c && Array.isArray(c.ids)));
+  if(!valid(rows)) rows = def;
+  { const seen = new Set();   // drop ids that no longer exist or repeat; cards added since go in a row of their own
+    rows = rows.map(row => row.map(c => ({w: +c.w || 1, ids: c.ids.filter(id => byId[id] && !seen.has(id) && seen.add(id))})).filter(c => c.ids.length)).filter(r => r.length);
+    for(const p of all) if(!seen.has(p.id)) rows.push([{w: 1, ids: [p.id]}]); }  // ponytail: new cards land at the bottom, not their default spot
+  const draw = () => {
+    board.replaceChildren(...rows.map(row => { const r = document.createElement("div"); r.className = "brow";
+      r.append(...row.map(c => { const col = document.createElement("div"); col.className = "bcol"; col.style.setProperty("--w", c.w);
+        col.append(...c.ids.map(id => byId[id])); return col; })); return r; }));
+    for(const p of all){ const b = p.querySelector(":scope>.ph>.wbtn"), alone = rows.some(r => r.length === 1 && r[0].ids.length === 1 && r[0].ids[0] === p.id);
+      if(b){ b.setAttribute("aria-pressed", String(alone)); b.title = alone ? "Back beside the row above" : "Full width"; } }
+    try{ localStorage[KEY] = JSON.stringify(rows); }catch(e){} };
+  const take = id => { for(const row of rows) for(const c of row){ const k = c.ids.indexOf(id); if(k >= 0) c.ids.splice(k, 1); }
+    rows = rows.map(r => r.filter(c => c.ids.length)).filter(r => r.length); };
+  const where = id => { for(const [ri, row] of rows.entries()) for(const [ci, c] of row.entries()) if(c.ids.includes(id)) return [ri, ci]; };
+  const place = (id, target, zone) => {
+    if(id === target) return; take(id); const [ri, ci] = where(target), c = rows[ri][ci];
+    if(zone === "l" || zone === "r") rows[ri].splice(ci + (zone === "r"), 0, {w: 1, ids: [id]});
+    else c.ids.splice(c.ids.indexOf(target) + (zone === "b"), 0, id);
+    draw(); };
+  const wide = id => { const [ri] = where(id), alone = rows[ri].length === 1 && rows[ri][0].ids.length === 1;
+    take(id);
+    if(alone && ri > 0) rows[ri - 1].push({w: 1, ids: [id]});     // rejoin the row above, as a new column
+    else if(!alone) rows.splice(Math.min(ri + 1, rows.length), 0, [{w: 1, ids: [id]}]);  // own row, below its old one
+    else rows.unshift([{w: 1, ids: [id]}]);
+    draw(); };
 
-/* Card controls. Click a card's title to minimize it. Drag a card by its header onto another: the left
-   or right half puts it beside that card, the top or bottom quarter stacks it above or below. The arrows
-   button gives a card a row of its own, or, if it has one, puts it back at the end of the row above.
-   Layout = rows of columns of card ids. The default comes from the sections in the HTML. Minimized
-   state and layout are kept in this browser (localStorage cardState, cardLayout). */
-(() => {
-  let st = {}; try{ st = JSON.parse(localStorage.cardState || "{}") || {}; }catch(e){}
-  const secs = [...document.querySelectorAll("main>section.grid2,main>section.grid2b,main>section.grid3")];
-  const deflt = secs.map(sec => [...sec.children].map(c => c.matches(".panel") ? [c.id] : [...c.querySelectorAll(":scope>.panel")].map(p => p.id)));
-  const ids = deflt.flat(2), card = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
-  const board = document.createElement("div"); board.className = "board"; secs[0].before(board);
-  // A saved layout keeps the cards it knows, once each; cards added since get a row at the end.
-  let rows = deflt; try{ const sv = JSON.parse(localStorage.cardLayout || "null");
-    if(Array.isArray(sv)){ const seen = new Set();
-      rows = sv.map(r => r.map(c => c.filter(id => card[id] && !seen.has(id) && seen.add(id))));
-      ids.filter(id => !seen.has(id)).forEach(id => rows.push([[id]])); } }catch(e){}
-  const WEIGHT = {map: 1.75};  // the map is the wide one, as in the old grid
-  const where = id => { for(const [r, row] of rows.entries()) for(const [c, col] of row.entries()) { const k = col.indexOf(id); if(k >= 0) return [r, c, k]; } };
-  const alone = id => { const [r] = where(id); return rows[r].length === 1 && rows[r][0].length === 1; };
-  const take = id => { const [r, c, k] = where(id); rows[r][c].splice(k, 1);
-    rows = rows.map(row => row.filter(col => col.length)).filter(row => row.length); };
-  const div = (cls, kids) => { const d = document.createElement("div"); d.className = cls; d.append(...kids); return d; };
-  const render = () => {
-    rows = rows.map(row => row.filter(col => col.length)).filter(row => row.length);
-    board.replaceChildren(...rows.map(row => div("row", row.map(col => { const d = div("col", col.map(id => card[id]));
-      d.style.flexGrow = Math.max(...col.map(id => WEIGHT[id] || 1)); return d; }))));
-    for(const id of ids) card[id].querySelector(".wbtn").setAttribute("aria-pressed", String(alone(id)));
-    try{ localStorage.cardLayout = JSON.stringify(rows); }catch(e){}
-  };
-  let drag = null;
-  const clear = () => document.querySelectorAll(".dl,.dr,.dt,.db").forEach(x => x.classList.remove("dl", "dr", "dt", "db"));
-  const zone = (p, e) => { const b = p.getBoundingClientRect(), y = (e.clientY - b.top) / b.height;
-    return y < .25 ? "dt" : y > .75 ? "db" : e.clientX - b.left < b.width / 2 ? "dl" : "dr"; };
-  document.addEventListener("pointerup", () => { if(!drag) ids.forEach(id => card[id].draggable = false); });
-  for(const id of ids){
-    const p = card[id], ph = p.querySelector(":scope>.ph"), h = ph.querySelector("h2"), s = st[id] = st[id] || {};
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "btn sm wbtn"; b.innerHTML = '<svg class="i"><use href="#i-wide"/></svg>';
-    b.setAttribute("aria-label", "Full width (own row)"); b.title = "Full width (own row)"; ph.append(b);
-    h.tabIndex = 0; h.setAttribute("role", "button");
-    const syncMin = () => { p.classList.toggle("min", !!s.min); h.setAttribute("aria-expanded", String(!s.min)); };
-    const flipMin = () => { s.min = !s.min; syncMin(); try{ localStorage.cardState = JSON.stringify(st); }catch(e){} };
-    h.addEventListener("click", flipMin);
-    h.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); flipMin(); } });
-    syncMin();
-    b.addEventListener("click", () => {
-      const [r] = where(id), own = alone(id); take(id);
-      if(!own) rows.splice(r + 1, 0, [[id]]);      // its own row, right below where it was
-      else if(r > 0) rows[r - 1].push([id]);        // back beside the cards in the row above
-      else (rows[0] || (rows[0] = [])).unshift([id]);  // top row: beside the row below instead
-      render();
-    });
-    // Draggable only while held by the header, so text in the body stays selectable and
-    // controls in the header (buttons, selects) still work.
-    ph.addEventListener("pointerdown", e => { p.draggable = !e.target.closest("button,select,a,input"); });
-    p.addEventListener("dragstart", e => { if(e.target !== p) return; drag = id; p.classList.add("drag");
-      e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", ""); });
-    p.addEventListener("dragend", () => { p.draggable = false; p.classList.remove("drag"); drag = null; clear(); });
-    p.addEventListener("dragover", e => { if(!drag || drag === id) return; e.preventDefault();
-      const z = zone(p, e); if(!p.classList.contains(z)){ clear(); p.classList.add(z); } });
-    p.addEventListener("dragleave", e => { if(!p.contains(e.relatedTarget)) p.classList.remove("dl", "dr", "dt", "db"); });
-    p.addEventListener("drop", e => { if(!drag || drag === id) return; e.preventDefault();
-      const z = zone(p, e); clear(); take(drag); const [r, c, k] = where(id);
-      if(z === "dl" || z === "dr") rows[r].splice(c + (z === "dr"), 0, [drag]);
-      else rows[r][c].splice(k + (z === "db"), 0, drag);
-      render(); });
-  }
-  render(); secs.forEach(sec => sec.remove());
-})();
+  let lay = {}; try{ lay = JSON.parse(localStorage.cardLayout || "{}") || {}; }catch(e){}
+  let dragged = null;
+  const zoneOf = (p, e) => { const r = p.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+    return x < .3 ? "l" : x > .7 ? "r" : e.clientY - r.top < r.height / 2 ? "t" : "b"; };
+  const clearDrop = () => { for(const q of all) q.classList.remove("drop-l", "drop-r", "drop-t", "drop-b"); };
+  for(const p of all){
+    const ph = p.querySelector(":scope>.ph"), h = ph && ph.querySelector("h2"); if(!h) continue;
+    const wb = document.createElement("button");
+    wb.type = "button"; wb.className = "btn sm wbtn"; wb.textContent = "\u2194"; ph.append(wb);
+    wb.addEventListener("click", () => wide(p.id));
+    h.title = "Click to minimise"; h.tabIndex = 0; h.setAttribute("role", "button");
+    const setMin = v => { lay[p.id] = {min: v}; p.classList.toggle("min", v); h.setAttribute("aria-expanded", String(!v));
+      try{ localStorage.cardLayout = JSON.stringify(lay); }catch(e){} };
+    setMin(!!(lay[p.id] || {}).min);
+    h.addEventListener("click", () => setMin(!p.classList.contains("min")));
+    h.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); setMin(!p.classList.contains("min")); } });
+    // Only the header starts a card drag, so text in a card stays selectable and the
+    // services list keeps its own row dragging; buttons and selects in the header are left alone.
+    ph.addEventListener("pointerdown", e => { p.draggable = !e.target.closest("button,select,input,a"); });
+    p.addEventListener("dragstart", e => { if(e.target !== p) return; dragged = p.id; p.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", p.id); });
+    p.addEventListener("dragend", () => { p.classList.remove("dragging"); p.draggable = false; dragged = null; clearDrop(); });
+    p.addEventListener("dragover", e => { if(!dragged || dragged === p.id) return; e.preventDefault(); e.stopPropagation();
+      clearDrop(); p.classList.add("drop-" + zoneOf(p, e)); });
+    p.addEventListener("dragleave", e => { if(!p.contains(e.relatedTarget)) p.classList.remove("drop-l", "drop-r", "drop-t", "drop-b"); });
+    p.addEventListener("drop", e => { if(!dragged || dragged === p.id) return; e.preventDefault(); e.stopPropagation();
+      const id = dragged, z = zoneOf(p, e); clearDrop(); place(id, p.id, z); }); }
+  // a click on a header without a drag must not leave the card draggable from its body
+  addEventListener("pointerup", () => { if(!dragged) for(const q of all) q.draggable = false; });
+  draw();
+  el("b-cards").addEventListener("click", () => { localStorage.removeItem(KEY); localStorage.removeItem("cardLayout"); location.reload(); }); }
+
 </script></body></html>

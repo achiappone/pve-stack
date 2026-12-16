@@ -325,32 +325,53 @@ def refresh_units():
         time.sleep(20)
 
 
-# CT 109's headless Orca server: what it is holding, for the Orca row's tag.
-# Its own CLI as `anthony` (the runtime is his user unit). Each call is a node
-# start, ~0.3 s of CPU, so once a minute, not on the 20 s unit cadence.
-# None = not answering; the page shows that as offline.
-ORCA = {"v": None}
+# CT 109's headless Orca server has no web UI, so its state comes from its CLI, as
+# the user `anthony` whose user unit runs it. Same shape as the home box's exporter
+# (home-devops, CT 106) because both boxes run the same page. Same background-thread
+# rule as the units: a wedged CT must not hang /metrics. Each call is ~0.3 s of node,
+# so once a minute, not on the 20 s unit cadence.
+ORCA_CT = "109"
+ORCA_CACHE = {}
 
 
-def orca_list(cmd, key):
-    r = subprocess.run(["lxc-attach", "-n", "109", "--", "runuser", "-l", "anthony", "-c",
-                        f"/opt/orca-server/bin/orca-ide {cmd} --json"],
+def orca_cli(*args):
+    r = subprocess.run(["lxc-attach", "-n", ORCA_CT, "--", "runuser", "-u", "anthony", "--",
+                        "env", "HOME=/home/anthony", "XDG_RUNTIME_DIR=/run/user/1000",
+                        "/opt/orca-server/bin/orca-ide", *args, "--json"],
                        capture_output=True, text=True, timeout=20)
-    return json.loads(r.stdout)["result"][key]
+    d = json.loads(r.stdout)
+    if not d.get("ok"):
+        raise RuntimeError(str(d.get("error") or "not ok")[:200])
+    return d["result"]
+
+
+def orca_summary():
+    wts = orca_cli("worktree", "ps")["worktrees"]
+    limits = orca_cli("account", "list")["rateLimits"]
+
+    def lim(p):
+        x = limits.get(p) or {}
+        if x.get("status") != "ok":
+            return None
+        w = lambda k: {"pct": x[k]["usedPercent"], "resets": x[k].get("resetDescription")} if x.get(k) else None
+        return {"session": w("session"), "weekly": w("weekly")}
+    return {"repos": len(orca_cli("repo", "list")["repos"]),
+            "worktrees": len([w for w in wts if not w.get("isArchived")]),
+            "active": len([w for w in wts if w.get("liveTerminalCount") or w.get("hasAttachedPty")]),
+            "terminals": sum(w.get("liveTerminalCount") or 0 for w in wts),
+            "agents": len(orca_cli("agent", "list")["agents"]),
+            "limits": {p: lim(p) for p in ("claude", "codex") if lim(p)},
+            "at": int(time.time())}
 
 
 def refresh_orca():
     while True:
         try:
-            agents = [a.get("state") for a in orca_list("agent list", "agents")]
-            ORCA["v"] = {"projects": len(orca_list("repo list", "repos")),
-                         "workspaces": len(orca_list("worktree ps", "worktrees")),
-                         "terminals": len(orca_list("terminal list", "terminals")),
-                         "working": agents.count("working"),
-                         # blocked and waiting both mean an agent wants a person.
-                         "waiting": agents.count("blocked") + agents.count("waiting")}
-        except Exception:
-            ORCA["v"] = None
+            s = orca_summary()
+        except Exception as e:
+            s = {"error": f"{type(e).__name__}: {e}"[:200], "at": int(time.time())}
+        ORCA_CACHE.clear()
+        ORCA_CACHE.update(s)
         time.sleep(60)
 
 
@@ -612,7 +633,7 @@ class H(BaseHTTPRequestHandler):
                            "network": network(), "cpu": cpu(),
                            "power": power(), "deploy": deploy_state(),
                            "peer": peer(), "internet": internet(),
-                           "units": dict(UNIT_CACHE), "orca": ORCA["v"]}).encode()
+                           "units": dict(UNIT_CACHE), "orca": dict(ORCA_CACHE) or None}).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
