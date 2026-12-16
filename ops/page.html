@@ -96,6 +96,7 @@ h2{margin:0;font-size:14px;font-weight:600;color:var(--strong)}
 .ph .wbtn{padding:4px 6px;color:var(--faint)}.ph .wbtn[aria-pressed="true"]{color:var(--strong)}
 .ph :is(.btn:not(.wbtn),.right)~.wbtn{margin-left:0}
 .panel.full{grid-column:1/-1}
+.ph{cursor:grab}.panel.drag{opacity:.4}.panel.dropto{outline:2px dashed var(--accent);outline-offset:2px}
 /* The top row pairs the map with a stacked side column: a full-width card there makes the row one column. */
 .grid2:has(.full){grid-template-columns:minmax(0,1fr)}
 h3.sub{margin:16px 0 4px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
@@ -1015,6 +1016,32 @@ loadHistory(); setInterval(loadHistory, 60000);
     h.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); flip("min"); } });
     b.addEventListener("click", () => flip("full"));
     sync();
+  }
+
+  /* Drag a card by its header onto another card: the two swap places. Swapping, not inserting, keeps
+     the row/column shapes intact. Slots are the card positions in the HTML; the saved order fills them. */
+  const cards = [...document.querySelectorAll(".panel[id]")].filter(p => p.querySelector(":scope>.ph"));
+  const slots = cards.map(p => { const m = document.createComment("slot"); p.before(m); return m; });
+  const place = ids => ids.forEach((id, i) => slots[i].after(document.getElementById(id)));
+  try{ const o = JSON.parse(localStorage.cardOrder || "[]");
+    if(o.length === cards.length && cards.every(p => o.includes(p.id))) place(o); }catch(e){}
+  let drag = null;
+  document.addEventListener("pointerup", () => { if(!drag) cards.forEach(c => c.draggable = false); });
+  for(const p of cards){
+    const ph = p.querySelector(":scope>.ph");
+    // Draggable only while held by the header, so text in the body stays selectable and
+    // controls in the header (buttons, selects) still work.
+    ph.addEventListener("pointerdown", e => { p.draggable = !e.target.closest("button,select,a,input"); });
+    p.addEventListener("dragstart", e => { if(e.target !== p) return; drag = p; p.classList.add("drag");
+      e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", ""); });
+    p.addEventListener("dragend", () => { p.draggable = false; p.classList.remove("drag"); drag = null;
+      document.querySelectorAll(".dropto").forEach(x => x.classList.remove("dropto")); });
+    p.addEventListener("dragover", e => { if(!drag || drag === p) return; e.preventDefault(); p.classList.add("dropto"); });
+    p.addEventListener("dragleave", e => { if(!p.contains(e.relatedTarget)) p.classList.remove("dropto"); });
+    p.addEventListener("drop", e => { if(!drag || drag === p) return; e.preventDefault(); p.classList.remove("dropto");
+      const ids = slots.map(m => m.nextElementSibling.id), a = ids.indexOf(drag.id), z = ids.indexOf(p.id);
+      [ids[a], ids[z]] = [ids[z], ids[a]]; place(ids);
+      try{ localStorage.cardOrder = JSON.stringify(ids); }catch(e){} });
   }
 })();
 </script></body></html>
