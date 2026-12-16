@@ -21,6 +21,10 @@ const SERVICES = [
     // App login (basic auth, /etc/ils-sim.conf in the CT), no Access.
     { ct: 107, name: "ILS Command 2 emulator", url: "https://ils.pdlights.dev",
         desc: "console in the browser + ILS fixture simulator" },
+    // Headless Orca server for the phone. The phone gets in via Orca Relay (outbound only), so there
+    // is no hostname to click: the row probes orcad's port over vmbr1 (any HTTP reply = up).
+    { ct: 109, name: "Orca server", url: "http://10.10.10.9:6768",
+        desc: "headless Orca for the phone, via Orca Relay - ssh orca-box", ssh: true },
     { ct: 100, name: "Nginx Proxy Manager", url: "http://10.20.1.46:81",
         desc: "unused", lan: true, optional: true },
     { ct: null, name: "Proxmox VE", url: "https://pve.anthonychiappone.com",
