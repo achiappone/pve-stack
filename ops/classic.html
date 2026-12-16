@@ -504,9 +504,11 @@ function hazeTag(z){
     (z.sensorOk ? "" : '<span class="tag crit">sensor fault</span>');
 }
 
-const orcaTag = o => !o ? '<span class="tag">offline</span>'
+// CPU is the whole of CT 109 from Proxmox, as a share of its own cores: Orca plus the agents it runs.
+const orcaUse = c => c && c.status === "running" ? `<span class="tag live">CPU ${((Number(c.cpu) || 0) * 100).toFixed(1)}% of ${c.cpus} cores · ${((c.mem || 0) / 2 ** 30).toFixed(1)} GiB</span>` : "";
+const orcaTag = (o, c) => orcaUse(c) + (!o ? '<span class="tag">offline</span>'
   : `<span class="tag live">${o.projects} project${o.projects === 1 ? "" : "s"} · ${o.workspaces} workspace${o.workspaces === 1 ? "" : "s"} · ${o.working} working · ${o.terminals} terminal${o.terminals === 1 ? "" : "s"}</span>`
-  + (o.waiting ? `<span class="tag warn">${o.waiting} waiting on you</span>` : "");
+  + (o.waiting ? `<span class="tag warn">${o.waiting} waiting on you</span>` : ""));
 
 /* ---------------- departments: open state ---------------- */
 /* Per-browser preference. A department the visitor never touched opens on its
@@ -714,7 +716,7 @@ async function tick(){
     // Not every link is a container: a device on the LAN (the hazer) has none.
     const where = sv.external ? "offsite" : sv.host ? `host · ${esc(BOX.name)}` : sv.ct == null ? "device" :
       ct ? `<span class="${ct.status === "running" ? "" : "crit"}">ct ${sv.ct} ${esc(ct.status)}</span>` : `<span class="crit">ct ${sv.ct} missing</span>`;
-    const live = sv.printer ? printerTag(d.printer) : sv.haze ? hazeTag(d.haze) : sv.orca ? orcaTag(h.orca) : "";
+    const live = sv.printer ? printerTag(d.printer) : sv.haze ? hazeTag(d.haze) : sv.orca ? orcaTag(h.orca, ct) : "";
     return `<div class="svc" data-name="${esc(sv.name)}" draggable="${reordering}">
       <span>${name}${tags}${live}<span class="d">${esc(sv.desc || "")}</span></span>
       <span class="d" style="font-size:12.5px">${where}</span>

@@ -657,9 +657,11 @@ const printerTag = p => !p ? '<span class="tag">offline</span>' : (p.state !== "
   ? `<span class="tag">${esc(p.state)}</span>` : `<span class="tag live">${p.percent.toFixed(1)}%${p.remainingSeconds != null ? " · " + fmtLeft(p.remainingSeconds) + " left" : ""}</span>`;
 const hazeTag = z => !z ? '<span class="tag">offline</span>' : z.stopped ? '<span class="tag">stopped</span>'
   : `<span class="tag live">${esc(z.pm25)} µg/m³ · ${esc(z.output)}% ${z.automatic ? "auto" : "manual"}</span>` + (z.sensorOk ? "" : '<span class="tag crit">sensor fault</span>');
-const orcaTag = o => !o ? '<span class="tag">offline</span>'
+// CPU is the whole of CT 109 from Proxmox, as a share of its own cores: Orca plus the agents it runs.
+const orcaUse = c => c && c.status === "running" ? `<span class="tag live">CPU ${((Number(c.cpu) || 0) * 100).toFixed(1)}% of ${c.cpus} cores · ${((c.mem || 0) / 2 ** 30).toFixed(1)} GiB</span>` : "";
+const orcaTag = (o, c) => orcaUse(c) + (!o ? '<span class="tag">offline</span>'
   : `<span class="tag live">${o.projects} project${o.projects === 1 ? "" : "s"} · ${o.workspaces} workspace${o.workspaces === 1 ? "" : "s"} · ${o.working} working · ${o.terminals} terminal${o.terminals === 1 ? "" : "s"}</span>`
-  + (o.waiting ? `<span class="tag warn">${o.waiting} waiting on you</span>` : "");
+  + (o.waiting ? `<span class="tag warn">${o.waiting} waiting on you</span>` : ""));
 function downTag(downs, key){
   const r = downs[key]; if(!r || !r.downs) return "";
   const now = Date.now() / 1000, t = `${r.downs} down${r.downs > 1 ? "s" : ""} in ${upfmt(now - r.since)}` + (r.lastDown ? ` · last ${upfmt(now - r.lastDown)} ago` : "");
@@ -722,7 +724,7 @@ async function tick(){
     const st = !pr ? "off" : pr.up ? "" : sv.optional ? "off" : "crit";
     const tags = (sv.lan ? '<span class="tag">lan</span>' : "") + (sv.external ? '<span class="tag">offsite</span>' : "") +
       (sv.self ? '<span class="tag">this page</span>' : "") + (sv.ssh ? '<span class="tag">ssh</span>' : "") +
-      (sv.printer ? printerTag(d.printer) : sv.haze ? hazeTag(d.haze) : sv.orca ? orcaTag(h.orca) : "");
+      (sv.printer ? printerTag(d.printer) : sv.haze ? hazeTag(d.haze) : sv.orca ? orcaTag(h.orca, ct) : "");
     const name = sv.ssh ? `<span class="nm">${esc(sv.name)}</span>` : `<a href="${esc(sv.url)}"${sv.self ? "" : ' target="_blank" rel="noopener"'}>${esc(sv.name)}</a>`;
     const where = sv.external ? "offsite" : sv.host ? "host" : sv.ct == null ? "device" : ct ? `ct ${sv.ct}` : `ct ${sv.ct} missing`;
     const anchor = sv.ct != null && !svcIds.has(sv.ct) ? (svcIds.add(sv.ct), ` id="svc-ct${sv.ct}"`) : "";  // the map's container links land here
