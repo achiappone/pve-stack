@@ -117,6 +117,7 @@ h3.sub{margin:16px 0 4px;font-size:11px;font-weight:600;letter-spacing:.07em;tex
 .tag{font-size:10.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:6px}
 .tag.live{color:var(--strong);border-color:color-mix(in srgb,var(--accent) 50%,transparent);font-family:var(--mono)}
 .tag.crit{color:var(--crit);border-color:color-mix(in srgb,var(--crit) 45%,transparent)}
+.tag.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
 .reorder .svc{cursor:grab;background:var(--panel-2)} .reorder .svc a{pointer-events:none} .svc.dragging{opacity:.4}
 .ct{display:grid;grid-template-columns:14px 38px minmax(0,1fr) 70px 64px 90px auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line-2);font-size:13px}
 .ct .id{font:600 12.5px var(--mono);color:var(--accent)}
@@ -656,6 +657,9 @@ const printerTag = p => !p ? '<span class="tag">offline</span>' : (p.state !== "
   ? `<span class="tag">${esc(p.state)}</span>` : `<span class="tag live">${p.percent.toFixed(1)}%${p.remainingSeconds != null ? " · " + fmtLeft(p.remainingSeconds) + " left" : ""}</span>`;
 const hazeTag = z => !z ? '<span class="tag">offline</span>' : z.stopped ? '<span class="tag">stopped</span>'
   : `<span class="tag live">${esc(z.pm25)} µg/m³ · ${esc(z.output)}% ${z.automatic ? "auto" : "manual"}</span>` + (z.sensorOk ? "" : '<span class="tag crit">sensor fault</span>');
+const orcaTag = o => !o ? '<span class="tag">offline</span>'
+  : `<span class="tag live">${o.projects} project${o.projects === 1 ? "" : "s"} · ${o.workspaces} workspace${o.workspaces === 1 ? "" : "s"} · ${o.working} working · ${o.terminals} terminal${o.terminals === 1 ? "" : "s"}</span>`
+  + (o.waiting ? `<span class="tag warn">${o.waiting} waiting on you</span>` : "");
 function downTag(downs, key){
   const r = downs[key]; if(!r || !r.downs) return "";
   const now = Date.now() / 1000, t = `${r.downs} down${r.downs > 1 ? "s" : ""} in ${upfmt(now - r.since)}` + (r.lastDown ? ` · last ${upfmt(now - r.lastDown)} ago` : "");
@@ -718,7 +722,7 @@ async function tick(){
     const st = !pr ? "off" : pr.up ? "" : sv.optional ? "off" : "crit";
     const tags = (sv.lan ? '<span class="tag">lan</span>' : "") + (sv.external ? '<span class="tag">offsite</span>' : "") +
       (sv.self ? '<span class="tag">this page</span>' : "") + (sv.ssh ? '<span class="tag">ssh</span>' : "") +
-      (sv.printer ? printerTag(d.printer) : sv.haze ? hazeTag(d.haze) : "");
+      (sv.printer ? printerTag(d.printer) : sv.haze ? hazeTag(d.haze) : sv.orca ? orcaTag(h.orca) : "");
     const name = sv.ssh ? `<span class="nm">${esc(sv.name)}</span>` : `<a href="${esc(sv.url)}"${sv.self ? "" : ' target="_blank" rel="noopener"'}>${esc(sv.name)}</a>`;
     const where = sv.external ? "offsite" : sv.host ? "host" : sv.ct == null ? "device" : ct ? `ct ${sv.ct}` : `ct ${sv.ct} missing`;
     const anchor = sv.ct != null && !svcIds.has(sv.ct) ? (svcIds.add(sv.ct), ` id="svc-ct${sv.ct}"`) : "";  // the map's container links land here

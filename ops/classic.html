@@ -160,6 +160,7 @@ h2{margin:0;font-size:17px;font-weight:700;color:var(--form);letter-spacing:-.00
   vertical-align:1px}
 .tag.live{color:var(--ink);border-color:var(--form);font-family:var(--typed);text-transform:none;letter-spacing:0;font-size:11.5px}
 .tag.crit{color:var(--crit);border-color:var(--crit)}
+.tag.warn{color:var(--warn);border-color:var(--warn)}
 .log{margin:6px 0 0;padding:9px 11px;background:var(--paper-2);border:1px solid var(--rule);font:12px/1.5 var(--typed);
   max-height:190px;overflow:auto;white-space:pre-wrap}
 .reorder .svc{cursor:grab;background:var(--paper-2)} .reorder .svc a{pointer-events:none}
@@ -503,6 +504,10 @@ function hazeTag(z){
     (z.sensorOk ? "" : '<span class="tag crit">sensor fault</span>');
 }
 
+const orcaTag = o => !o ? '<span class="tag">offline</span>'
+  : `<span class="tag live">${o.projects} project${o.projects === 1 ? "" : "s"} · ${o.workspaces} workspace${o.workspaces === 1 ? "" : "s"} · ${o.working} working · ${o.terminals} terminal${o.terminals === 1 ? "" : "s"}</span>`
+  + (o.waiting ? `<span class="tag warn">${o.waiting} waiting on you</span>` : "");
+
 /* ---------------- departments: open state ---------------- */
 /* Per-browser preference. A department the visitor never touched opens on its
    own while it carries a note, and closes again once the note clears. */
@@ -709,7 +714,7 @@ async function tick(){
     // Not every link is a container: a device on the LAN (the hazer) has none.
     const where = sv.external ? "offsite" : sv.host ? `host · ${esc(BOX.name)}` : sv.ct == null ? "device" :
       ct ? `<span class="${ct.status === "running" ? "" : "crit"}">ct ${sv.ct} ${esc(ct.status)}</span>` : `<span class="crit">ct ${sv.ct} missing</span>`;
-    const live = sv.printer ? printerTag(d.printer) : sv.haze ? hazeTag(d.haze) : "";
+    const live = sv.printer ? printerTag(d.printer) : sv.haze ? hazeTag(d.haze) : sv.orca ? orcaTag(h.orca) : "";
     return `<div class="svc" data-name="${esc(sv.name)}" draggable="${reordering}">
       <span>${name}${tags}${live}<span class="d">${esc(sv.desc || "")}</span></span>
       <span class="d" style="font-size:12.5px">${where}</span>

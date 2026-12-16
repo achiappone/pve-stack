@@ -29,7 +29,7 @@ const SERVICES: ServiceEntry[] = [
   // Headless Orca server for the phone. The phone gets in via Orca Relay (outbound only), so there
   // is no hostname to click: the row probes orcad's port over vmbr1 (any HTTP reply = up).
   { ct: 109, name: "Orca server", url: "http://10.10.10.9:6768",
-    desc: "headless Orca for the phone, via Orca Relay - ssh orca-box", ssh: true },
+    desc: "headless Orca for the phone, via Orca Relay - ssh orca-box", ssh: true, orca: true },
   { ct: 100, name: "Nginx Proxy Manager", url: "http://10.20.1.46:81",
     desc: "unused", lan: true, optional: true },
   { ct: null, name: "Proxmox VE", url: "https://pve.anthonychiappone.com",

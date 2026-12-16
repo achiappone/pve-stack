@@ -325,6 +325,35 @@ def refresh_units():
         time.sleep(20)
 
 
+# CT 109's headless Orca server: what it is holding, for the Orca row's tag.
+# Its own CLI as `anthony` (the runtime is his user unit). Each call is a node
+# start, ~0.3 s of CPU, so once a minute, not on the 20 s unit cadence.
+# None = not answering; the page shows that as offline.
+ORCA = {"v": None}
+
+
+def orca_list(cmd, key):
+    r = subprocess.run(["lxc-attach", "-n", "109", "--", "runuser", "-l", "anthony", "-c",
+                        f"/opt/orca-server/bin/orca-ide {cmd} --json"],
+                       capture_output=True, text=True, timeout=20)
+    return json.loads(r.stdout)["result"][key]
+
+
+def refresh_orca():
+    while True:
+        try:
+            agents = [a.get("state") for a in orca_list("agent list", "agents")]
+            ORCA["v"] = {"projects": len(orca_list("repo list", "repos")),
+                         "workspaces": len(orca_list("worktree ps", "worktrees")),
+                         "terminals": len(orca_list("terminal list", "terminals")),
+                         "working": agents.count("working"),
+                         # blocked and waiting both mean an agent wants a person.
+                         "waiting": agents.count("blocked") + agents.count("waiting")}
+        except Exception:
+            ORCA["v"] = None
+        time.sleep(60)
+
+
 # What each Dell thermal profile implies for the CPU.
 #
 # The governor is nearly inert here: intel_pstate's powersave still boosts to
@@ -583,7 +612,7 @@ class H(BaseHTTPRequestHandler):
                            "network": network(), "cpu": cpu(),
                            "power": power(), "deploy": deploy_state(),
                            "peer": peer(), "internet": internet(),
-                           "units": dict(UNIT_CACHE)}).encode()
+                           "units": dict(UNIT_CACHE), "orca": ORCA["v"]}).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
@@ -593,4 +622,5 @@ class H(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     threading.Thread(target=refresh_units, daemon=True).start()
+    threading.Thread(target=refresh_orca, daemon=True).start()
     HTTPServer((BIND, PORT), H).serve_forever()

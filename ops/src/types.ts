@@ -116,6 +116,8 @@ export interface HostMetrics {
   power?: { battery: Battery | null; ac_online: boolean | null; charger: Charger | null;
             minutes_to_full?: number };
   deploy?: { lines: string[]; running: boolean };
+  /** CT 109 Orca server counts; null when its CLI does not answer. */
+  orca?: { projects: number; workspaces: number; terminals: number; working: number; waiting: number } | null;
 }
 
 /* ---- what this server hands the page ---- */
@@ -138,6 +140,8 @@ export interface ServiceEntry {
   printer?: boolean;
   /** Render the live haze summary on this row. */
   haze?: boolean;
+  /** Render the Orca server counts (host.orca) on this row. */
+  orca?: boolean;
   /** Routinely off or unused (a hazer that gets switched off, an idle tool):
    *  its state shows, but it never counts toward the verdict. */
   optional?: boolean;
