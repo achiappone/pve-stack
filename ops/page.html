@@ -35,9 +35,6 @@ a:hover{text-decoration-color:var(--accent)}
 .ident{display:flex;align-items:baseline;gap:10px;min-width:0}
 h1{margin:0;font-size:19px;font-weight:600;color:var(--strong);letter-spacing:-.01em}
 .ident span{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tabs{display:flex;gap:2px;margin-left:10px}
-.tabs a{color:var(--muted);text-decoration:none;font-size:13px;padding:6px 10px;border-radius:7px}
-.tabs a:hover{color:var(--strong);background:var(--panel)}
 .spacer{flex:1}
 .pill{font:600 12.5px "Geist",sans-serif;padding:6px 12px;border-radius:999px;cursor:pointer;display:inline-flex;gap:7px;align-items:center;
   border:1px solid color-mix(in srgb,var(--c,var(--good)) 40%,transparent);background:color-mix(in srgb,var(--c,var(--good)) 12%,transparent);color:var(--c,var(--good))}
@@ -73,11 +70,11 @@ main{padding-top:18px;padding-bottom:48px}
 .toast:empty{display:none} .toast.good{color:var(--good)} .toast.crit{color:var(--crit)}
 .errs{margin:0 0 12px;color:var(--warn);font-size:13px} .errs:empty{display:none}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px;min-width:0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 15px;min-width:0}
 .kpi small{color:var(--muted);font-size:12.5px}
 .kpi b{display:block;font-size:25px;color:var(--strong);font-weight:600;letter-spacing:-.02em;margin:2px 0 3px}
 .kpi em{font-style:normal;font-size:12px;color:var(--muted)}
-.kpi svg{display:block;width:100%;height:34px;margin-top:6px}
+.kpi svg{display:block;width:100%;height:24px;margin-top:4px}
 .grid2{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:12px;margin-bottom:12px;align-items:start}
 .side{display:grid;gap:12px}
 .grid2b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px;align-items:start}
@@ -87,21 +84,27 @@ main{padding-top:18px;padding-bottom:48px}
 h2{margin:0;font-size:14px;font-weight:600;color:var(--strong)}
 .ph .btn,.ph .right{margin-left:auto}
 .ph .sum{font-size:12.5px;color:var(--muted)}
-/* card controls: click a title to minimise, the corner button for full width,
-   drag a card by its header beside / above / below another */
-.ph h2{cursor:pointer;user-select:none}
-.ph{cursor:grab}
-.panel.min>:not(.ph){display:none}
-.panel.min>.ph{margin:0}
-.brow{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;align-items:flex-start}
-.bcol{flex:var(--w,1) 1 300px;min-width:0;display:grid;gap:12px}
-.bcol:not(:has(>.panel:not([hidden]))){display:none}
-.panel.dragging{opacity:.4}
-.panel.drop-l{box-shadow:inset 4px 0 0 var(--accent)}.panel.drop-r{box-shadow:inset -4px 0 0 var(--accent)}
-.panel.drop-t{box-shadow:inset 0 4px 0 var(--accent)}.panel.drop-b{box-shadow:inset 0 -4px 0 var(--accent)}
-.ph .wbtn{margin-left:auto;padding:2px 7px;font-size:13px;line-height:1}
-.ph .btn~.wbtn,.ph .right~.wbtn{margin-left:4px}
-.wbtn[aria-pressed="true"]{color:var(--accent)}
+/* Overview + one detail: a list of areas (status dot, name, one summary line) and
+   the one area picked, in full. Nothing else competes for the eye. */
+.console{display:grid;grid-template-columns:268px minmax(0,1fr);gap:16px;align-items:start}
+.areas{position:sticky;top:76px;display:grid;gap:2px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.area{display:grid;grid-template-columns:8px minmax(0,1fr);column-gap:11px;align-items:center;text-align:left;width:100%;
+  padding:6px 10px;border:0;border-radius:9px;background:none;color:var(--text);font:inherit;cursor:pointer;
+  transition:background .15s var(--ease)}
+.area[hidden]{display:none}
+.area:hover{background:var(--panel-2)}
+.area[aria-current="true"]{background:color-mix(in srgb,var(--accent) 13%,var(--panel-2))}
+.area[aria-current="true"] .an{color:var(--strong)}
+.area .dot{grid-row:1/3}
+.an{font-size:13.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as{grid-column:2;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.area[data-s="warn"] .as{color:var(--warn)} .area[data-s="crit"] .as{color:var(--crit)}
+.area.dragging{opacity:.4} .area.drop-t{box-shadow:inset 0 2px 0 var(--accent)} .area.drop-b{box-shadow:inset 0 -2px 0 var(--accent)}
+.areas-foot{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 4px;font-size:11.5px;color:var(--faint)}
+.areas-foot button{font:inherit;color:var(--faint);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.areas-foot button:hover{color:var(--strong)}
+#detail>.panel:not(.on){display:none}
+.notes li[data-area]{cursor:pointer} .notes li[data-area]:hover b{text-decoration:underline;text-underline-offset:3px}
 h3.sub{margin:16px 0 4px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 18%,transparent);flex:none;display:inline-block}
 .dot.warn{background:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 18%,transparent)}
@@ -204,7 +207,13 @@ details.ifaces[open] summary::before{transform:rotate(45deg)}
 .log{margin:6px 0 0;padding:9px 11px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;font:12px/1.5 var(--mono);max-height:180px;overflow:auto;white-space:pre-wrap}
 footer{color:var(--faint);font-size:12px;padding:0 0 30px}
 
-@media (max-width:1180px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}.tabs{display:none}}
+@media (max-width:1180px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}}
+/* narrow: the area list becomes one scrolling row above the detail */
+@media (max-width:820px){
+  .console{grid-template-columns:1fr}
+  .areas{position:static;display:flex;overflow-x:auto;scrollbar-width:none}
+  .area{flex:none;width:auto;max-width:190px}
+}
 @media (max-width:820px){
   .wrap{padding:0 16px} .kpis{grid-template-columns:1fr 1fr} .grid2b,.grid3{grid-template-columns:1fr}
   .ident span,.live time{display:none} .top-in{gap:10px}
@@ -227,13 +236,9 @@ footer{color:var(--faint);font-size:12px;padding:0 0 30px}
 <header class="top"><div class="wrap top-in">
   <span class="logo" aria-hidden="true"></span>
   <div class="ident"><h1 id="boxname">pve-code1</h1><span id="sub">Chauvet DevOps</span></div>
-  <nav class="tabs" aria-label="Sections">
-    <a href="#map">Network</a><a href="#services">Services</a><a href="#containers">Containers</a>
-    <a href="#host">Host</a><a href="#storage">Storage</a><a href="#thermals">Thermals</a></nav>
   <span class="spacer"></span>
   <button class="pill" id="status" type="button" aria-controls="notes" data-s="ok"><i></i><span>Checking…</span></button>
   <span class="live"><i id="pulse"></i><time id="clock">—</time></span>
-  <button class="ghost" id="b-cards" type="button" title="Put every card back where it started">Reset layout</button>
   <button class="ghost" id="b-logout" type="button">Log out</button>
 </div></header>
 
@@ -268,6 +273,8 @@ footer{color:var(--faint);font-size:12px;padding:0 0 30px}
         <img id="printcam" alt="CR10 webcam" hidden onerror="this.hidden=true" style="width:100%;vertical-align:top;border-radius:10px;margin-top:8px;background:var(--panel-2)"></div>
       <div class="panel" id="orcapanel" hidden><div class="ph"><span class="dot" id="d-orca"></span><h2>Orca server</h2><span class="sum" id="orcasum"></span><span class="right muted" style="font-size:12px">ct 109</span></div>
         <div id="orca"><p class="muted">Not read yet.</p></div></div>
+      <div class="panel" id="tpmcppanel" hidden><div class="ph"><span class="dot" id="d-tpmcp"></span><h2>TalkingParents</h2><span class="sum" id="tpmcpsum"></span><span class="right muted" style="font-size:12px">ct 107</span></div>
+        <div id="tpmcp"><p class="muted">Not read yet.</p></div></div>
     </aside>
   </section>
 
@@ -369,6 +376,7 @@ el("mapsvg").addEventListener("click", ev => {
   const a = ev.target.closest("a[href^='#']"), row = a && document.getElementById(a.getAttribute("href").slice(1));
   if(!row) return;
   ev.preventDefault();
+  showArea(row.closest(".panel").id);
   landed.id = row.id; landed.until = Date.now() + 2500;
   row.scrollIntoView({behavior: "smooth", block: "center"});
   row.classList.add("landed");
@@ -962,6 +970,32 @@ async function tick(){
     const top = Math.max(0, ...lims.flatMap(([, l]) => [l.session, l.weekly].filter(Boolean).map(w => w.pct)));
     el("d-orca").className = "dot " + (o.error ? note("warn", "Orca", "the Orca server is not answering") : lvlOf(top) === "ok" ? "" : lvlOf(top)); }
 
+  /* TalkingParents MCP on CT 107: counts and health, never message content. The login lasts 8 h and is
+     renewed every 4 h, so under 200 min left means a renewal was missed. Syncs run only when asked
+     for: an old one is not a fault. */
+  el("tpmcppanel").hidden = !h.tpmcp;
+  if(h.tpmcp){ const t = h.tpmcp, m = t.login_min, syncBad = t.sync && !["ok", "partial", "running"].includes(t.sync);
+    let tl = "ok"; const flag = (lvl, text) => { tl = worst([tl, note(lvl, "TalkingParents", text)]); };
+    if(t.error) flag("crit", "CT 107 is not answering");
+    else {
+      if(m == null || m <= 0) flag("crit", "login ended: sign in again, then run push-login.sh");
+      else if(m < 200) flag("warn", "a login renewal was missed");
+      if(!t.tunnel) flag("crit", "ChatGPT tunnel is down");
+      if(syncBad) flag("warn", "the last sync failed");
+      if(t.conflicts) flag("warn", `${t.conflicts} message conflicts recorded`);
+      if(t.vol_pct >= 75) flag(lvlOf(t.vol_pct), `message disk ${t.vol_pct}% full`); }
+    const ago = t.synced ? now - Date.parse(t.synced) / 1000 : null;
+    el("tpmcpsum").textContent = t.error ? "" : tl === "ok" ? "ready" : "needs attention";
+    el("tpmcp").innerHTML = t.error ? `<p class="muted">Not answering (${esc(t.error)}): CT 107 stopped, or its database cannot be read.</p>` :
+      `<div class="big2"><div><small>Messages</small><b>${t.messages.toLocaleString()}</b><small>${t.threads} threads</small></div>` +
+      `<div><small>Last sync</small><b>${ago == null ? "never" : upfmt(ago)}</b><small>${ago == null ? "" : "ago, "}on request only</small></div></div>` +
+      row("Login", m == null || m <= 0 ? "ended" : upfmt(m * 60) + " left", m == null || m <= 0 ? "crit" : m < 200 ? "warn" : "", "renews every 4 h") +
+      row("ChatGPT tunnel", t.tunnel ? "ready" : "down", t.tunnel ? "" : "crit") +
+      row("Last sync result", esc(t.sync || "none"), syncBad ? "warn" : "") +
+      row("Conflicts", String(t.conflicts), t.conflicts ? "warn" : "") +
+      row("Message disk", `${bar(t.vol_pct, lvlOf(t.vol_pct))} ${t.vol_pct}%`, "", `database ${(t.db_bytes / 1048576).toFixed(1)} MB, not backed up`);
+    el("d-tpmcp").className = "dot " + (tl === "ok" ? "" : tl); }
+
   /* Internet (home box today; any box running netwatch) */
   el("internet").hidden = !inet;
   if(inet){
@@ -1031,11 +1065,12 @@ async function tick(){
   const pill = el("status"); pill.dataset.s = lvl;
   pill.querySelector("span").textContent = lvl === "ok" ? "All systems normal" : nc ? `${nc} need${nc > 1 ? "" : "s"} attention` : `${notes.length} note${notes.length > 1 ? "s" : ""}`;
   notes.sort((a, b) => RANK[b[0]] - RANK[a[0]]);
-  el("noteslist").innerHTML = notes.map(([l, dept, text]) => `<li><span class="${l}">${icon(l === "crit" ? "crit" : "warn")}</span><b>${esc(dept)}</b><span title="${esc(text)}">${esc(text.length > 120 ? text.slice(0, 117) + "…" : text)}</span></li>`).join("");
+  el("noteslist").innerHTML = notes.map(([l, dept, text]) => `<li${AREA_OF[dept] ? ` data-area="${AREA_OF[dept]}"` : ""}><span class="${l}">${icon(l === "crit" ? "crit" : "warn")}</span><b>${esc(dept)}</b><span title="${esc(text)}">${esc(text.length > 120 ? text.slice(0, 117) + "…" : text)}</span></li>`).join("");
   el("notesh").textContent = lvl === "ok" ? "" : nc ? `${nc} thing${nc > 1 ? "s" : ""} need${nc > 1 ? "" : "s"} attention` : `${notes.length} note${notes.length > 1 ? "s" : ""}`;
   el("notes").dataset.s = lvl;
   if(lvl === "ok") el("notes").hidden = true; else if(!el("notes").dataset.seen){ el("notes").hidden = false; el("notes").dataset.seen = "1"; }
   el("ver").textContent = `${BOX.product} v${d.version || "?"} · ${BOX.where}`;
+  syncAreas(notes, d);
 }
 
 setInterval(() => { if(!lastOk) return; const age = (Date.now() - lastOk) / 1000;
@@ -1050,80 +1085,100 @@ el("svcs").addEventListener("dragover", ev => { if(!dragRow) return; ev.preventD
 el("svcs").addEventListener("dragend", () => { if(!dragRow) return; dragRow.classList.remove("dragging"); dragRow = null;
   try{ localStorage.svcOrder = JSON.stringify([...el("svcs").children].map(c => c.dataset.name)); }catch(e){} });
 
+/* Overview + one detail. Every card moves into #detail and only the picked one
+   shows; the list on the left carries each area's status and one summary line,
+   so "is anything wrong, and where" is answered without opening anything. The
+   render code finds cards by id, so moving them changes nothing else.
+   Order and the open area are kept per browser. */
+const AREA_ORDER = ["services", "containers", "host", "storage", "thermals", "map", "internet",
+  "peerpanel", "printpanel", "orcapanel", "tpmcppanel", "battpanel"];
+const AREA_NAME = {map: "Network", peerpanel: "Other box", printpanel: "CR10 printer", orcapanel: "Orca server",
+  tpmcppanel: "TalkingParents", battpanel: "HUZZAH battery"};
+// notes name their department; this is the card each one belongs to
+const AREA_OF = {"Containers": "containers", "Host": "host", "HUZZAH battery": "battpanel", "Internet": "internet",
+  "Network": "map", "Orca": "orcapanel", "Other box": "peerpanel", "Printer": "printpanel", "Services": "services",
+  "Storage & backups": "storage", "TalkingParents": "tpmcppanel", "Thermals & power": "thermals"};
+const areaPanels = [...document.querySelectorAll("main section .panel[id]")];
+const areaList = document.createElement("nav"), detail = document.createElement("div");
+{ const con = document.createElement("div"); con.className = "console";
+  areaList.className = "areas"; areaList.setAttribute("aria-label", "Areas"); detail.id = "detail";
+  con.append(areaList, detail); document.querySelector("main > section.grid2").before(con);
+  detail.append(...areaPanels);
+  for(const sec of document.querySelectorAll("main > section.grid2, main > section.grid2b, main > section.grid3")) sec.remove(); }
+let areaOpen = null, areaPicked = false;
+try{ areaOpen = localStorage.areaOpen || null; areaPicked = !!areaOpen; }catch(e){}
+let order = []; try{ order = JSON.parse(localStorage.areaOrder || "[]"); }catch(e){}
+{ const ids = areaPanels.map(p => p.id), known = [...(Array.isArray(order) ? order : []), ...AREA_ORDER, ...ids];
+  order = [...new Set(known)].filter(id => ids.includes(id)); }
+const areaBtns = {};
+for(const id of order){
+  const b = document.createElement("button"); b.type = "button"; b.className = "area"; b.dataset.id = id; b.draggable = true;
+  b.innerHTML = `<span class="dot off"></span><span class="an"></span><span class="as">&nbsp;</span>`;
+  b.querySelector(".an").textContent = AREA_NAME[id] || (el(id).querySelector(".ph h2") || {}).textContent || id;
+  b.addEventListener("click", () => { areaPicked = true; showArea(id); });
+  areaBtns[id] = b; areaList.append(b); }
+{ const foot = document.createElement("div"); foot.className = "areas-foot";
+  foot.innerHTML = '<span>Drag to reorder</span><button type="button">Reset order</button>';
+  foot.querySelector("button").onclick = () => { try{ localStorage.removeItem("areaOrder"); }catch(e){}
+    for(const id of [...new Set([...AREA_ORDER, ...order])]) if(areaBtns[id]) foot.before(areaBtns[id]);
+    order = [...areaList.querySelectorAll(".area")].map(b => b.dataset.id); };
+  areaList.append(foot); }
+function showArea(id){
+  if(!areaBtns[id]) return;
+  areaOpen = id; try{ localStorage.areaOpen = id; }catch(e){}
+  for(const p of areaPanels) p.classList.toggle("on", p.id === id);
+  for(const [k, b] of Object.entries(areaBtns)) b.setAttribute("aria-current", String(k === id));
+  if(innerWidth <= 820) areaBtns[id].scrollIntoView({block: "nearest", inline: "nearest"});
+}
+el("noteslist").addEventListener("click", ev => { const li = ev.target.closest("li[data-area]"); if(li){ areaPicked = true; showArea(li.dataset.area); } });
+// After each tick: dot = the worse of the card's own dot and its notes; summary = the card's own one-liner.
+function syncAreas(notes, d){
+  const byArea = {};
+  for(const [l, dept] of notes){ const a = AREA_OF[dept]; if(a) byArea[a] = worst([byArea[a] || "ok", l]); }
+  const txt = id => ((el(id) || {}).textContent || "").trim();
+  const n = d.node || {}, rf = n.rootfs || {}, lb = d.lastBackup;
+  const own = {
+    peerpanel: () => { const pill = el("peerstate").textContent.trim(); return pill ? `${txt("peerh")} · ${pill}` : "no check-in yet"; },
+    internet: () => txt("k-net") ? txt("k-net") + " down / up" : "",
+    storage: () => (rf.total ? `root ${Math.round(100 * rf.used / rf.total)}% used` : "") +
+      (lb ? ` · backup ${String(lb.status || "").toLowerCase() === "ok" ? "OK" : (lb.status || "?")}` : ""),
+    thermals: () => txt("k-tmp") ? `package ${txt("k-tmp")}` : "",
+    battpanel: () => txt("battsum") || "not answering",
+  };
+  for(const p of areaPanels){
+    const b = areaBtns[p.id]; if(!b) continue;
+    b.hidden = p.hidden;
+    const pd = p.querySelector(":scope > .ph .dot"), pl = pd ? (pd.classList.contains("crit") ? "crit" : pd.classList.contains("warn") ? "warn" : pd.classList.contains("off") ? "off" : "ok") : "ok";
+    const lvl = worst([pl === "off" ? "ok" : pl, byArea[p.id] || "ok"]);
+    b.dataset.s = lvl;
+    b.querySelector(".dot").className = "dot " + (lvl !== "ok" ? lvl : pl === "off" ? "off" : "");
+    const sumEl = p.querySelector(":scope > .ph .sum");
+    b.querySelector(".as").textContent = (own[p.id] ? own[p.id]() : sumEl && sumEl.textContent.trim()) || "\u00a0";
+  }
+  // until something is picked, open the worst area; never leave a hidden card open
+  const visible = order.filter(id => areaBtns[id] && !areaBtns[id].hidden);
+  if(!areaPicked){ const bad = visible.find(id => areaBtns[id].dataset.s === "crit") || visible.find(id => areaBtns[id].dataset.s === "warn");
+    if(bad) areaOpen = bad; }
+  if(!visible.includes(areaOpen)) areaOpen = visible[0];
+  if(areaOpen) showArea(areaOpen);
+}
+{ let dragging = null;
+  const clear = () => { for(const b of Object.values(areaBtns)) b.classList.remove("drop-t", "drop-b"); };
+  const below = (b, e) => { const r = b.getBoundingClientRect();
+    return innerWidth <= 820 ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2; };
+  areaList.addEventListener("dragstart", e => { dragging = e.target.closest(".area"); if(!dragging) return;
+    dragging.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragging.dataset.id); });
+  areaList.addEventListener("dragover", e => { const b = e.target.closest(".area"); if(!dragging || !b || b === dragging) return;
+    e.preventDefault(); clear(); b.classList.add(below(b, e) ? "drop-b" : "drop-t"); });
+  areaList.addEventListener("drop", e => { const b = e.target.closest(".area"); if(!dragging || !b || b === dragging) return;
+    e.preventDefault(); below(b, e) ? b.after(dragging) : b.before(dragging);
+    order = [...areaList.querySelectorAll(".area")].map(x => x.dataset.id);
+    try{ localStorage.areaOrder = JSON.stringify(order); }catch(e){} });
+  areaList.addEventListener("dragend", () => { if(dragging) dragging.classList.remove("dragging"); dragging = null; clear(); }); }
+// the old card layout's saved state is dead weight now
+try{ localStorage.removeItem("cardRows"); localStorage.removeItem("cardLayout"); }catch(e){}
+
 tick(); setInterval(tick, POLL_MS);
 loadHistory(); setInterval(loadHistory, 60000);
-/* Card layout, kept per browser: rows of columns of cards (ids). The page's
-   sections are the default; on load they become .brow rows. Drag a card by its
-   header onto another: its left/right edge makes a new column beside it, its
-   top/bottom half stacks it above/below. Full width = alone in a row. The
-   render code finds cards by id, so moving them changes nothing else. */
-{ const KEY = "cardRows", all = [...document.querySelectorAll("main .panel[id]")];
-  const byId = Object.fromEntries(all.map(p => [p.id, p]));
-  // default: one row per section; the side stack is one column. grid2's map gets its 1.75fr.
-  const def = [...document.querySelectorAll("main > section.grid2, main > section.grid2b, main > section.grid3")].map(sec =>
-    [...sec.children].map(c => ({w: sec.classList.contains("grid2") && !c.classList.contains("side") ? 1.75 : 1,
-      ids: (c.classList.contains("panel") ? [c] : [...c.querySelectorAll(".panel[id]")]).map(p => p.id)})));
-  const anchor = document.querySelector("main > section.grid2");
-  const board = document.createElement("div"); board.id = "board"; anchor.before(board);
-  for(const sec of document.querySelectorAll("main > section.grid2, main > section.grid2b, main > section.grid3")) sec.remove();
-  let rows; try{ rows = JSON.parse(localStorage[KEY] || "null"); }catch(e){}
-  const valid = r => Array.isArray(r) && r.every(row => Array.isArray(row) && row.every(c => c && Array.isArray(c.ids)));
-  if(!valid(rows)) rows = def;
-  { const seen = new Set();   // drop ids that no longer exist or repeat; cards added since go in a row of their own
-    rows = rows.map(row => row.map(c => ({w: +c.w || 1, ids: c.ids.filter(id => byId[id] && !seen.has(id) && seen.add(id))})).filter(c => c.ids.length)).filter(r => r.length);
-    for(const p of all) if(!seen.has(p.id)) rows.push([{w: 1, ids: [p.id]}]); }  // ponytail: new cards land at the bottom, not their default spot
-  const draw = () => {
-    board.replaceChildren(...rows.map(row => { const r = document.createElement("div"); r.className = "brow";
-      r.append(...row.map(c => { const col = document.createElement("div"); col.className = "bcol"; col.style.setProperty("--w", c.w);
-        col.append(...c.ids.map(id => byId[id])); return col; })); return r; }));
-    for(const p of all){ const b = p.querySelector(":scope>.ph>.wbtn"), alone = rows.some(r => r.length === 1 && r[0].ids.length === 1 && r[0].ids[0] === p.id);
-      if(b){ b.setAttribute("aria-pressed", String(alone)); b.title = alone ? "Back beside the row above" : "Full width"; } }
-    try{ localStorage[KEY] = JSON.stringify(rows); }catch(e){} };
-  const take = id => { for(const row of rows) for(const c of row){ const k = c.ids.indexOf(id); if(k >= 0) c.ids.splice(k, 1); }
-    rows = rows.map(r => r.filter(c => c.ids.length)).filter(r => r.length); };
-  const where = id => { for(const [ri, row] of rows.entries()) for(const [ci, c] of row.entries()) if(c.ids.includes(id)) return [ri, ci]; };
-  const place = (id, target, zone) => {
-    if(id === target) return; take(id); const [ri, ci] = where(target), c = rows[ri][ci];
-    if(zone === "l" || zone === "r") rows[ri].splice(ci + (zone === "r"), 0, {w: 1, ids: [id]});
-    else c.ids.splice(c.ids.indexOf(target) + (zone === "b"), 0, id);
-    draw(); };
-  const wide = id => { const [ri] = where(id), alone = rows[ri].length === 1 && rows[ri][0].ids.length === 1;
-    take(id);
-    if(alone && ri > 0) rows[ri - 1].push({w: 1, ids: [id]});     // rejoin the row above, as a new column
-    else if(!alone) rows.splice(Math.min(ri + 1, rows.length), 0, [{w: 1, ids: [id]}]);  // own row, below its old one
-    else rows.unshift([{w: 1, ids: [id]}]);
-    draw(); };
-
-  let lay = {}; try{ lay = JSON.parse(localStorage.cardLayout || "{}") || {}; }catch(e){}
-  let dragged = null;
-  const zoneOf = (p, e) => { const r = p.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
-    return x < .3 ? "l" : x > .7 ? "r" : e.clientY - r.top < r.height / 2 ? "t" : "b"; };
-  const clearDrop = () => { for(const q of all) q.classList.remove("drop-l", "drop-r", "drop-t", "drop-b"); };
-  for(const p of all){
-    const ph = p.querySelector(":scope>.ph"), h = ph && ph.querySelector("h2"); if(!h) continue;
-    const wb = document.createElement("button");
-    wb.type = "button"; wb.className = "btn sm wbtn"; wb.textContent = "\u2194"; ph.append(wb);
-    wb.addEventListener("click", () => wide(p.id));
-    h.title = "Click to minimise"; h.tabIndex = 0; h.setAttribute("role", "button");
-    const setMin = v => { lay[p.id] = {min: v}; p.classList.toggle("min", v); h.setAttribute("aria-expanded", String(!v));
-      try{ localStorage.cardLayout = JSON.stringify(lay); }catch(e){} };
-    setMin(!!(lay[p.id] || {}).min);
-    h.addEventListener("click", () => setMin(!p.classList.contains("min")));
-    h.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); setMin(!p.classList.contains("min")); } });
-    // Only the header starts a card drag, so text in a card stays selectable and the
-    // services list keeps its own row dragging; buttons and selects in the header are left alone.
-    ph.addEventListener("pointerdown", e => { p.draggable = !e.target.closest("button,select,input,a"); });
-    p.addEventListener("dragstart", e => { if(e.target !== p) return; dragged = p.id; p.classList.add("dragging");
-      e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", p.id); });
-    p.addEventListener("dragend", () => { p.classList.remove("dragging"); p.draggable = false; dragged = null; clearDrop(); });
-    p.addEventListener("dragover", e => { if(!dragged || dragged === p.id) return; e.preventDefault(); e.stopPropagation();
-      clearDrop(); p.classList.add("drop-" + zoneOf(p, e)); });
-    p.addEventListener("dragleave", e => { if(!p.contains(e.relatedTarget)) p.classList.remove("drop-l", "drop-r", "drop-t", "drop-b"); });
-    p.addEventListener("drop", e => { if(!dragged || dragged === p.id) return; e.preventDefault(); e.stopPropagation();
-      const id = dragged, z = zoneOf(p, e); clearDrop(); place(id, p.id, z); }); }
-  // a click on a header without a drag must not leave the card draggable from its body
-  addEventListener("pointerup", () => { if(!dragged) for(const q of all) q.draggable = false; });
-  draw();
-  el("b-cards").addEventListener("click", () => { localStorage.removeItem(KEY); localStorage.removeItem("cardLayout"); location.reload(); }); }
 
 </script></body></html>
